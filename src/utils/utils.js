@@ -11,9 +11,9 @@ export const DEV_URL = "https://swapi.dev.nidhi.apcfss.in/apsawmills/"
 
 
 export const IMG_UPLOAD_URL =
-  "https://swapi.dev.nidhi.apcfss.in/socialwelfaredms/user-defined-path/file-upload/";
+  "https://api.apfd.apcfss.in/socialwelfaredms/user-defined-path/file-upload/bucket/documents.socialwlfare.apcfss.in/";
 export const IMG_DOWNLOAD_URL =
-  "https://swapi.dev.nidhi.apcfss.in/socialwelfaredms/user-defined-path/file-download/";
+  "https://api.apfd.apcfss.in/socialwelfaredms/user-defined-path/file-download/bucket/documents.socialwlfare.apcfss.in/";
 
 
  const state2= store.getState();
