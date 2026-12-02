@@ -18,6 +18,7 @@ import { FontAwesome } from "@expo/vector-icons";
 import {
   commonAPICall,
   GENERATE_CAPTCHA,
+  GET_MANDALS,
   LOGOUT_END_POINT,
   MANDALSNEW,
   myAxios,
@@ -400,13 +401,14 @@ export const Districts = [
   { dist_code: 504, dist_name: "Y.S.R." },
 ];
 
-export const GetMandals = async (code, setMandals) => {
+export const GetMandals = async (code, setMandals, dispatch) => {
   try {
     if (code !== "00") {
       const response = await commonAPICall(
-        GETMANDALS + "distCode=" + code,
+        GET_MANDALS + "distCode=" + code,
         {},
         "get",
+        dispatch
       );
 
       if (response?.status === 200) {
@@ -423,37 +425,37 @@ export const GetMandals = async (code, setMandals) => {
   }
 };
 
-export const districts = [
-  { dist_code: 99, dist_name: "Other State" },
-  { dist_code: 502, dist_name: "ANANTAPUR" },
-  { dist_code: 503, dist_name: "CHITTOOR" },
-  { dist_code: 504, dist_name: "Y.S.R." },
-  { dist_code: 505, dist_name: "EAST GODAVARI" },
-  { dist_code: 506, dist_name: "GUNTUR" },
-  { dist_code: 510, dist_name: "KRISHNA" },
-  { dist_code: 511, dist_name: "KURNOOL" },
-  { dist_code: 515, dist_name: "SPSR NELLORE" },
-  { dist_code: 517, dist_name: "PRAKASAM" },
-  { dist_code: 519, dist_name: "SRIKAKULAM" },
-  { dist_code: 520, dist_name: "VISAKHAPATANAM" },
-  { dist_code: 521, dist_name: "VIZIANAGARAM" },
-  { dist_code: 523, dist_name: "WEST GODAVARI" },
-  { dist_code: 743, dist_name: "PARVATHIPURAM MANYAM" },
-  { dist_code: 744, dist_name: "ANAKAPALLI" },
-  { dist_code: 745, dist_name: "ALLURI SITHARAMA RAJU" },
-  { dist_code: 746, dist_name: "KAKINADA" },
-  { dist_code: 747, dist_name: "DR.B.R.AMBEDKAR KONASEEMA" },
-  { dist_code: 748, dist_name: "ELURU" },
-  { dist_code: 749, dist_name: "NTR" },
-  { dist_code: 750, dist_name: "BAPATLA" },
-  { dist_code: 751, dist_name: "PALNADU" },
-  { dist_code: 752, dist_name: "TIRUPATI" },
-  { dist_code: 753, dist_name: "ANNAMAYYA" },
-  { dist_code: 754, dist_name: "SRI SATHYA SAI" },
-  { dist_code: 755, dist_name: "NANDYAL" },
-];
+// export const districts = [
+//   { dist_code: 99, dist_name: "Other State" },
+//   { dist_code: 502, dist_name: "ANANTAPUR" },
+//   { dist_code: 503, dist_name: "CHITTOOR" },
+//   { dist_code: 504, dist_name: "Y.S.R." },
+//   { dist_code: 505, dist_name: "EAST GODAVARI" },
+//   { dist_code: 506, dist_name: "GUNTUR" },
+//   { dist_code: 510, dist_name: "KRISHNA" },
+//   { dist_code: 511, dist_name: "KURNOOL" },
+//   { dist_code: 515, dist_name: "SPSR NELLORE" },
+//   { dist_code: 517, dist_name: "PRAKASAM" },
+//   { dist_code: 519, dist_name: "SRIKAKULAM" },
+//   { dist_code: 520, dist_name: "VISAKHAPATANAM" },
+//   { dist_code: 521, dist_name: "VIZIANAGARAM" },
+//   { dist_code: 523, dist_name: "WEST GODAVARI" },
+//   { dist_code: 743, dist_name: "PARVATHIPURAM MANYAM" },
+//   { dist_code: 744, dist_name: "ANAKAPALLI" },
+//   { dist_code: 745, dist_name: "ALLURI SITHARAMA RAJU" },
+//   { dist_code: 746, dist_name: "KAKINADA" },
+//   { dist_code: 747, dist_name: "DR.B.R.AMBEDKAR KONASEEMA" },
+//   { dist_code: 748, dist_name: "ELURU" },
+//   { dist_code: 749, dist_name: "NTR" },
+//   { dist_code: 750, dist_name: "BAPATLA" },
+//   { dist_code: 751, dist_name: "PALNADU" },
+//   { dist_code: 752, dist_name: "TIRUPATI" },
+//   { dist_code: 753, dist_name: "ANNAMAYYA" },
+//   { dist_code: 754, dist_name: "SRI SATHYA SAI" },
+//   { dist_code: 755, dist_name: "NANDYAL" },
+// ];
 
-export const GetMandalsNew = async (distcode, setMandals) => {
+export const GetMandalsNew = async (distcode, setMandals, dispatch) => {
   try {
     if (distcode !== "00") {
       const effectiveDistCode = distcode || "0";
@@ -462,6 +464,7 @@ export const GetMandalsNew = async (distcode, setMandals) => {
         `${MANDALSNEW}zoneCode=${effectiveDistCode}&mandalCode=0`,
         {},
         "get",
+        dispatch
       );
 
       if (response?.status === 200) {
@@ -478,7 +481,7 @@ export const GetMandalsNew = async (distcode, setMandals) => {
   }
 };
 
-export const GetVillagesNew = async (dist, mandal, setVillages) => {
+export const GetVillagesNew = async (dist, mandal, setVillages, dispatch) => {
   try {
     if (mandal !== "00") {
       const effectiveMandalCode = mandal === null ? "0" : mandal;
@@ -487,6 +490,7 @@ export const GetVillagesNew = async (dist, mandal, setVillages) => {
         `${VILLAGESNEW}distCode=${dist}&mandalCode=${effectiveMandalCode}`,
         {},
         "get",
+        dispatch
       );
 
       if (response?.status === 200) {
@@ -562,120 +566,153 @@ export const profileMenu = [
   },
 ];
 
-export const dists28 = [
-  {
-    dist_code: 502,
-    dist_name: "ANANTAPUR",
-  },
-  {
-    dist_code: 503,
-    dist_name: "CHITTOOR",
-  },
-  {
-    dist_code: 504,
-    dist_name: "Y.S.R.",
-  },
-  {
-    dist_code: 505,
-    dist_name: "EAST GODAVARI",
-  },
-  {
-    dist_code: 506,
-    dist_name: "GUNTUR",
-  },
-  {
-    dist_code: 510,
-    dist_name: "KRISHNA",
-  },
-  {
-    dist_code: 511,
-    dist_name: "KURNOOL",
-  },
-  {
-    dist_code: 515,
-    dist_name: "SPSR NELLORE",
-  },
-  {
-    dist_code: 517,
-    dist_name: "PRAKASAM",
-  },
-  {
-    dist_code: 519,
-    dist_name: "SRIKAKULAM",
-  },
-  {
-    dist_code: 520,
-    dist_name: "VISAKHAPATANAM",
-  },
-  {
-    dist_code: 521,
-    dist_name: "VIZIANAGARAM",
-  },
-  {
-    dist_code: 523,
-    dist_name: "WEST GODAVARI",
-  },
-  {
-    dist_code: 743,
-    dist_name: "PARVATHIPURAM MANYAM",
-  },
-  {
-    dist_code: 744,
-    dist_name: "ANAKAPALLI",
-  },
-  {
-    dist_code: 745,
-    dist_name: "ALLURI SITHARAMA RAJU",
-  },
-  {
-    dist_code: 746,
-    dist_name: "KAKINADA",
-  },
-  {
-    dist_code: 747,
-    dist_name: "DR.B.R.AMBEDKAR KONASEEMA",
-  },
-  {
-    dist_code: 748,
-    dist_name: "ELURU",
-  },
-  {
-    dist_code: 749,
-    dist_name: "NTR",
-  },
-  {
-    dist_code: 750,
-    dist_name: "BAPATLA",
-  },
-  {
-    dist_code: 751,
-    dist_name: "PALNADU",
-  },
-  {
-    dist_code: 752,
-    dist_name: "TIRUPATI",
-  },
-  {
-    dist_code: 753,
-    dist_name: "ANNAMAYYA",
-  },
-  {
-    dist_code: 754,
-    dist_name: "SRI SATHYA SAI",
-  },
-  {
-    dist_code: 755,
-    dist_name: "NANDYAL",
-  },
-  {
-    dist_code: 756,
-    dist_name: "MARKAPURAM",
-  },
-  {
-    dist_code: 757,
-    dist_name: "POLAVARAM",
-  },
+// export const dists28 = [
+//   {
+//     dist_code: 502,
+//     dist_name: "ANANTAPUR",
+//   },
+//   {
+//     dist_code: 503,
+//     dist_name: "CHITTOOR",
+//   },
+//   {
+//     dist_code: 504,
+//     dist_name: "Y.S.R.",
+//   },
+//   {
+//     dist_code: 505,
+//     dist_name: "EAST GODAVARI",
+//   },
+//   {
+//     dist_code: 506,
+//     dist_name: "GUNTUR",
+//   },
+//   {
+//     dist_code: 510,
+//     dist_name: "KRISHNA",
+//   },
+//   {
+//     dist_code: 511,
+//     dist_name: "KURNOOL",
+//   },
+//   {
+//     dist_code: 515,
+//     dist_name: "SPSR NELLORE",
+//   },
+//   {
+//     dist_code: 517,
+//     dist_name: "PRAKASAM",
+//   },
+//   {
+//     dist_code: 519,
+//     dist_name: "SRIKAKULAM",
+//   },
+//   {
+//     dist_code: 520,
+//     dist_name: "VISAKHAPATANAM",
+//   },
+//   {
+//     dist_code: 521,
+//     dist_name: "VIZIANAGARAM",
+//   },
+//   {
+//     dist_code: 523,
+//     dist_name: "WEST GODAVARI",
+//   },
+//   {
+//     dist_code: 743,
+//     dist_name: "PARVATHIPURAM MANYAM",
+//   },
+//   {
+//     dist_code: 744,
+//     dist_name: "ANAKAPALLI",
+//   },
+//   {
+//     dist_code: 745,
+//     dist_name: "ALLURI SITHARAMA RAJU",
+//   },
+//   {
+//     dist_code: 746,
+//     dist_name: "KAKINADA",
+//   },
+//   {
+//     dist_code: 747,
+//     dist_name: "DR.B.R.AMBEDKAR KONASEEMA",
+//   },
+//   {
+//     dist_code: 748,
+//     dist_name: "ELURU",
+//   },
+//   {
+//     dist_code: 749,
+//     dist_name: "NTR",
+//   },
+//   {
+//     dist_code: 750,
+//     dist_name: "BAPATLA",
+//   },
+//   {
+//     dist_code: 751,
+//     dist_name: "PALNADU",
+//   },
+//   {
+//     dist_code: 752,
+//     dist_name: "TIRUPATI",
+//   },
+//   {
+//     dist_code: 753,
+//     dist_name: "ANNAMAYYA",
+//   },
+//   {
+//     dist_code: 754,
+//     dist_name: "SRI SATHYA SAI",
+//   },
+//   {
+//     dist_code: 755,
+//     dist_name: "NANDYAL",
+//   },
+//   {
+//     dist_code: 756,
+//     dist_name: "MARKAPURAM",
+//   },
+//   {
+//     dist_code: 757,
+//     dist_name: "POLAVARAM",
+//   },
+// ];
+
+
+
+export const new_dist = [
+  { dist_code: "", dist_name: "--select--" },
+  { dist_code: 749, dist_name: "NTR" },
+  { dist_code: 505, dist_name: "EAST GODAVARI" },
+  { dist_code: 503, dist_name: "CHITTOOR" },
+  { dist_code: 506, dist_name: "GUNTUR" },
+  { dist_code: 748, dist_name: "ELURU" },
+  { dist_code: 746, dist_name: "KAKINADA" },
+  { dist_code: 523, dist_name: "WEST GODAVARI" },
+  { dist_code: 521, dist_name: "VIZIANAGARAM" },
+  { dist_code: 502, dist_name: "ANANTAPUR" },
+  { dist_code: 753, dist_name: "ANNAMAYYA" },
+  { dist_code: 750, dist_name: "BAPATLA" },
+  { dist_code: 517, dist_name: "PRAKASAM" },
+  { dist_code: 744, dist_name: "ANAKAPALLI" },
+  { dist_code: 511, dist_name: "KURNOOL" },
+  { dist_code: 752, dist_name: "TIRUPATI" },
+  { dist_code: 519, dist_name: "SRIKAKULAM" },
+  { dist_code: 510, dist_name: "KRISHNA" },
+  { dist_code: 755, dist_name: "NANDYAL" },
+  { dist_code: 751, dist_name: "PALNADU" },
+  { dist_code: 515, dist_name: "SPSR NELLORE" },
+  { dist_code: 520, dist_name: "VISAKHAPATANAM" },
+  { dist_code: 754, dist_name: "SRI SATHYA SAI" },
+  { dist_code: 743, dist_name: "PARVATHIPURAM MANYAM" },
+  { dist_code: 745, dist_name: "ALLURI SITHARAMA RAJU" },
+  { dist_code: 747, dist_name: "DR.B.R.AMBEDKAR KONASEEMA" },
+  { dist_code: 504, dist_name: "Y.S.R.Kadapa" },
 ];
+
 
 const styles = StyleSheet.create({
   feedbackContainer: {
@@ -789,3 +826,6 @@ export const GetTeamLeaders = async (teamLeaders, setTeamLeaders, dispatch) => {
     setTeamLeaders([]);
   }
 };
+
+
+

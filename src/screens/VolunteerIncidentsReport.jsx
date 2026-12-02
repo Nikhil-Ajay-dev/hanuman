@@ -30,6 +30,7 @@ import {
   IMG_DOWNLOAD_URL,
   RESOLUTIONTYPES,
 } from "../utils/utils";
+import ImageBucketRN from "../utils/ImageBucketRN";
 
 /* ---------- Theme ---------- */
 
@@ -185,10 +186,7 @@ function PillSelector({ options, value, onChange, error }) {
               key={opt.value}
               onPress={() => onChange(opt.value)}
               activeOpacity={0.8}
-              style={[
-                styles.selectPill,
-                active && styles.selectPillActive,
-              ]}
+              style={[styles.selectPill, active && styles.selectPillActive]}
             >
               <Text
                 style={[
@@ -230,13 +228,12 @@ function VolunteerIncidentsReport({ navigation }) {
   /* ---------- Redux ---------- */
 
   const loginstate = useSelector(
-    (s) => s.LoginReducer.userId || s.LoginReducer.uuid
+    (s) => s.LoginReducer.userId || s.LoginReducer.uuid,
   );
 
   /* ---------- API Endpoint ---------- */
 
-  const endpoint = (id) =>
-    `${ANIMALINCIDENTREPORTS}${id}&userId=${loginstate}`;
+  const endpoint = (id) => `${ANIMALINCIDENTREPORTS}${id}&userId=${loginstate}`;
 
   /* ---------- Fetch Incidents ---------- */
 
@@ -248,12 +245,7 @@ function VolunteerIncidentsReport({ navigation }) {
     }
 
     try {
-      const response = await commonAPICall(
-        endpoint(id),
-        {},
-        "get",
-        dispatch
-      );
+      const response = await commonAPICall(endpoint(id), {}, "get", dispatch);
 
       if (response?.status === 200) {
         const result =
@@ -284,19 +276,14 @@ function VolunteerIncidentsReport({ navigation }) {
         RESOLUTIONTYPES,
         {},
         "get",
-        dispatch
+        dispatch,
       );
 
       if (response?.status === 200) {
-        setResolutionTypes(
-          response.data?.Resolution_Types || []
-        );
+        setResolutionTypes(response.data?.Resolution_Types || []);
       }
     } catch (error) {
-      console.warn(
-        "Resolution Types Error:",
-        error?.message || error
-      );
+      console.warn("Resolution Types Error:", error?.message || error);
     }
   };
 
@@ -328,9 +315,7 @@ function VolunteerIncidentsReport({ navigation }) {
       .test(
         "at-least-one-photo",
         "At least one photo is required",
-        (arr) =>
-          Array.isArray(arr) &&
-          arr.some((x) => (x || "").trim() !== "")
+        (arr) => Array.isArray(arr) && arr.some((x) => (x || "").trim() !== ""),
       ),
 
     rrrtVanDeployed: Yup.string().required("Required"),
@@ -350,7 +335,7 @@ function VolunteerIncidentsReport({ navigation }) {
         }
 
         return true;
-      }
+      },
     ),
   });
 
@@ -378,7 +363,7 @@ function VolunteerIncidentsReport({ navigation }) {
         ACCEPTINCIDENT,
         payload,
         "post",
-        dispatch
+        dispatch,
       );
 
       if (response?.status === 200) {
@@ -389,10 +374,7 @@ function VolunteerIncidentsReport({ navigation }) {
         Alert.alert("Failed", "Could not save resolution.");
       }
     } catch (error) {
-      Alert.alert(
-        "Error",
-        "Something went wrong. Please try again."
-      );
+      Alert.alert("Error", "Something went wrong. Please try again.");
     }
   };
 
@@ -413,42 +395,35 @@ function VolunteerIncidentsReport({ navigation }) {
   /* ---------- Accept Incident ---------- */
 
   const AcceptIncident = (item) => {
-    Alert.alert(
-      "Are you sure?",
-      "Do you want to accept this incident?",
-      [
-        {
-          text: "Cancel",
-          style: "cancel",
-        },
-        {
-          text: "Yes, Accept it!",
-          onPress: async () => {
-            try {
-              const response = await commonAPICall(
-                ACCEPTINCIDENT,
-                {
-                  animalId: item.animal_id,
-                  incidentRefId: item.incident_ref_id,
-                },
-                "post",
-                dispatch
-              );
+    Alert.alert("Are you sure?", "Do you want to accept this incident?", [
+      {
+        text: "Cancel",
+        style: "cancel",
+      },
+      {
+        text: "Yes, Accept it!",
+        onPress: async () => {
+          try {
+            const response = await commonAPICall(
+              ACCEPTINCIDENT,
+              {
+                animalId: item.animal_id,
+                incidentRefId: item.incident_ref_id,
+              },
+              "post",
+              dispatch,
+            );
 
-              if (response?.status === 200) {
-                // Reload the currently selected category.
-                getdetailsVoluntter(activeCategory.id);
-              }
-            } catch (error) {
-              Alert.alert(
-                "Error!",
-                "Something went wrong."
-              );
+            if (response?.status === 200) {
+              // Reload the currently selected category.
+              getdetailsVoluntter(activeCategory.id);
             }
-          },
+          } catch (error) {
+            Alert.alert("Error!", "Something went wrong.");
+          }
         },
-      ]
-    );
+      },
+    ]);
   };
 
   /* ---------- Modal Handlers ---------- */
@@ -473,10 +448,7 @@ function VolunteerIncidentsReport({ navigation }) {
       key={item.key}
       activeOpacity={0.85}
       onPress={() => openCategory(item)}
-      style={[
-        styles.categoryCard,
-        { borderColor: item.accent },
-      ]}
+      style={[styles.categoryCard, { borderColor: item.accent }]}
     >
       <View
         style={[
@@ -491,25 +463,14 @@ function VolunteerIncidentsReport({ navigation }) {
       </View>
 
       <View style={{ flex: 1 }}>
-        <Text
-          style={[
-            styles.categoryTitle,
-            { color: item.accent },
-          ]}
-        >
+        <Text style={[styles.categoryTitle, { color: item.accent }]}>
           {item.label}
         </Text>
 
-        <Text style={styles.categorySub}>
-          {item.subtitle}
-        </Text>
+        <Text style={styles.categorySub}>{item.subtitle}</Text>
       </View>
 
-      <Ionicons
-        name="chevron-forward"
-        size={20}
-        color={item.accent}
-      />
+      <Ionicons name="chevron-forward" size={20} color={item.accent} />
     </TouchableOpacity>
   );
 
@@ -538,14 +499,10 @@ function VolunteerIncidentsReport({ navigation }) {
               }}
             >
               <View style={styles.refPill}>
-                <Text style={styles.refPillText}>
-                  {item.incident_ref_id}
-                </Text>
+                <Text style={styles.refPillText}>{item.incident_ref_id}</Text>
               </View>
 
-              <SeverityPill
-                severity={item.severity_of_urgency}
-              />
+              <SeverityPill severity={item.severity_of_urgency} />
             </View>
 
             <Text style={styles.animalLine}>
@@ -556,13 +513,11 @@ function VolunteerIncidentsReport({ navigation }) {
               <Ionicons name="calendar-outline" size={11} />{" "}
               {item.incident_date}
               {"  "}
-              <Ionicons name="time-outline" size={11} />{" "}
-              {item.incident_time}
+              <Ionicons name="time-outline" size={11} /> {item.incident_time}
             </Text>
 
             <Text style={styles.metaSmall}>
-              <Ionicons name="call-outline" size={11} />{" "}
-              {item.mobile_no}
+              <Ionicons name="call-outline" size={11} /> {item.mobile_no}
             </Text>
           </View>
 
@@ -578,11 +533,7 @@ function VolunteerIncidentsReport({ navigation }) {
         </View>
 
         <View style={styles.addrBlock}>
-          <Ionicons
-            name="location-outline"
-            size={14}
-            color={GREEN.muted}
-          />
+          <Ionicons name="location-outline" size={14} color={GREEN.muted} />
 
           <Text style={styles.addrText} numberOfLines={2}>
             {item.landmark || item.location_name || "—"}
@@ -592,7 +543,7 @@ function VolunteerIncidentsReport({ navigation }) {
             <TouchableOpacity
               onPress={() =>
                 Linking.openURL(
-                  `https://www.google.com/maps?q=${item.latitude},${item.longitude}`
+                  `https://www.google.com/maps?q=${item.latitude},${item.longitude}`,
                 )
               }
             >
@@ -619,10 +570,7 @@ function VolunteerIncidentsReport({ navigation }) {
         <View style={styles.actionRow}>
           {isPendingAccept && (
             <TouchableOpacity
-              style={[
-                styles.btn,
-                { backgroundColor: GREEN.success },
-              ]}
+              style={[styles.btn, { backgroundColor: GREEN.success }]}
               onPress={() => AcceptIncident(item)}
             >
               <Ionicons
@@ -636,17 +584,10 @@ function VolunteerIncidentsReport({ navigation }) {
 
           {needsResolve && (
             <TouchableOpacity
-              style={[
-                styles.btn,
-                { backgroundColor: GREEN.warning },
-              ]}
+              style={[styles.btn, { backgroundColor: GREEN.warning }]}
               onPress={() => handleShowResolve(item)}
             >
-              <Ionicons
-                name="construct-outline"
-                size={16}
-                color="#fff"
-              />
+              <Ionicons name="construct-outline" size={16} color="#fff" />
               <Text style={styles.btnText}>Resolve</Text>
             </TouchableOpacity>
           )}
@@ -656,18 +597,9 @@ function VolunteerIncidentsReport({ navigation }) {
               style={[styles.btn, styles.btnOutline]}
               onPress={() => setDetailIncident(item)}
             >
-              <Ionicons
-                name="eye-outline"
-                size={16}
-                color={GREEN.leaf}
-              />
+              <Ionicons name="eye-outline" size={16} color={GREEN.leaf} />
 
-              <Text
-                style={[
-                  styles.btnText,
-                  { color: GREEN.leaf },
-                ]}
-              >
+              <Text style={[styles.btnText, { color: GREEN.leaf }]}>
                 View Details
               </Text>
             </TouchableOpacity>
@@ -680,30 +612,19 @@ function VolunteerIncidentsReport({ navigation }) {
   /* ---------- Screen ---------- */
 
   return (
-    <SafeAreaView
-      style={styles.safeArea}
-      edges={["top", "left", "right"]}
-    >
+    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backBtn}
           onPress={() =>
-            activeCategory
-              ? goBackToCategories()
-              : navigation?.goBack?.()
+            activeCategory ? goBackToCategories() : navigation?.goBack?.()
           }
         >
-          <Ionicons
-            name="chevron-back"
-            size={22}
-            color="#fff"
-          />
+          <Ionicons name="chevron-back" size={22} color="#fff" />
         </TouchableOpacity>
 
         <Text style={styles.headerTitle} numberOfLines={1}>
-          {activeCategory
-            ? activeCategory.label
-            : "Incidents Report"}
+          {activeCategory ? activeCategory.label : "Incidents Report"}
         </Text>
 
         <View style={{ width: 32 }} />
@@ -716,9 +637,7 @@ function VolunteerIncidentsReport({ navigation }) {
           color={GREEN.deep}
         />
 
-        <Text style={styles.ribbonText}>
-          {CONTEXT_HEADING}
-        </Text>
+        <Text style={styles.ribbonText}>{CONTEXT_HEADING}</Text>
       </View>
 
       {!activeCategory && (
@@ -727,9 +646,7 @@ function VolunteerIncidentsReport({ navigation }) {
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.sectionLabel}>
-            Select a category
-          </Text>
+          <Text style={styles.sectionLabel}>Select a category</Text>
 
           {CATEGORIES.map((cat) => renderCategory(cat))}
 
@@ -741,10 +658,7 @@ function VolunteerIncidentsReport({ navigation }) {
         <>
           {loading ? (
             <View style={styles.center}>
-              <ActivityIndicator
-                size="large"
-                color={GREEN.leaf}
-              />
+              <ActivityIndicator size="large" color={GREEN.leaf} />
             </View>
           ) : data.length === 0 ? (
             <ScrollView
@@ -753,9 +667,7 @@ function VolunteerIncidentsReport({ navigation }) {
               refreshControl={
                 <RefreshControl
                   refreshing={refreshing}
-                  onRefresh={() =>
-                    getdetailsVoluntter(activeCategory.id, true)
-                  }
+                  onRefresh={() => getdetailsVoluntter(activeCategory.id, true)}
                   colors={[GREEN.leaf]}
                   tintColor={GREEN.leaf}
                 />
@@ -780,17 +692,13 @@ function VolunteerIncidentsReport({ navigation }) {
               refreshControl={
                 <RefreshControl
                   refreshing={refreshing}
-                  onRefresh={() =>
-                    getdetailsVoluntter(activeCategory.id, true)
-                  }
+                  onRefresh={() => getdetailsVoluntter(activeCategory.id, true)}
                   colors={[GREEN.leaf]}
                   tintColor={GREEN.leaf}
                 />
               }
             >
-              {data.map((item, index) =>
-                renderIncident(item, index)
-              )}
+              {data.map((item, index) => renderIncident(item, index))}
 
               <View style={{ height: 30 }} />
             </ScrollView>
@@ -817,11 +725,7 @@ function VolunteerIncidentsReport({ navigation }) {
               </Text>
 
               <TouchableOpacity onPress={closeResolveModal}>
-                <Ionicons
-                  name="close"
-                  size={22}
-                  color="#fff"
-                />
+                <Ionicons name="close" size={22} color="#fff" />
               </TouchableOpacity>
             </View>
 
@@ -830,83 +734,75 @@ function VolunteerIncidentsReport({ navigation }) {
               keyboardShouldPersistTaps="handled"
             >
               <FormikProvider value={formik}>
-                <Text style={styles.fieldLabel}>
-                  Resolution Photos *
-                </Text>
+                <Text style={styles.fieldLabel}>Resolution Photos *</Text>
 
                 <FieldArray name="resolutionPhotos">
-                  {({ push, remove }) => (
+                  {({ remove, push }) => (
                     <View>
-                      {formik.values.resolutionPhotos.map(
-                        (_, idx) => (
-                          <View
-                            key={idx}
-                            style={styles.photoInputRow}
+                      {formik.values.resolutionPhotos.map((image, index) => (
+                        <View key={index} style={styles.photoRow}>
+                          <TouchableOpacity
+                            style={styles.photoBtn}
+                            onPress={() =>
+                              ImageBucketRN(
+                                formik,
+                                "APFD/CAMPA/resolution-photos/", // same path as web
+                                `resolutionPhotos[${index}]`, // same field name
+                                20971520, // 20 MB
+                                "all", // camera / gallery / files
+                                dispatch, // required by util
+                              )
+                            }
                           >
-                            <TextInput
-                              style={[
-                                styles.input,
-                                { flex: 1 },
-                              ]}
-                              placeholder={`Photo URL #${idx + 1}`}
-                              value={
-                                formik.values.resolutionPhotos[idx]
-                              }
-                              onChangeText={(t) =>
-                                formik.setFieldValue(
-                                  `resolutionPhotos[${idx}]`,
-                                  t
-                                )
-                              }
-                              autoCapitalize="none"
-                              autoCorrect={false}
+                            <Ionicons
+                              name="image-outline"
+                              size={18}
+                              color="#016817"
                             />
-
-                            {idx !== 0 && (
-                              <TouchableOpacity
-                                style={styles.removeBtn}
-                                onPress={() => remove(idx)}
-                              >
-                                <Ionicons
-                                  name="trash-outline"
-                                  size={16}
-                                  color="#fff"
-                                />
-                              </TouchableOpacity>
-                            )}
-                          </View>
-                        )
-                      )}
-
+                            <Text style={styles.photoBtnText}>
+                              {image
+                                ? `✎  Change Photo ${index + 1}`
+                                : `＋  Pick Photo ${index + 1}`}
+                            </Text>
+                          </TouchableOpacity>
+                          {image ? (
+                            <Image
+                              source={{ uri: image }}
+                              style={styles.photoPreview}
+                            />
+                          ) : null}
+                          {index !== 0 && (
+                            <TouchableOpacity
+                              style={styles.removeBtn}
+                              onPress={() => remove(index)}
+                            >
+                              <Ionicons
+                                name="trash-outline"
+                                size={16}
+                                color="#fff"
+                              />
+                            </TouchableOpacity>
+                          )}
+                        </View>
+                      ))}
                       <TouchableOpacity
                         style={styles.addBtn}
                         onPress={() => push("")}
                       >
-                        <Ionicons
-                          name="add"
-                          size={16}
-                          color="#fff"
-                        />
-
-                        <Text style={styles.addBtnText}>
-                          Add Photo URL
-                        </Text>
+                        <Ionicons name="add" size={16} color="#fff" />
+                        <Text style={styles.addBtnText}>Add Photo</Text>
                       </TouchableOpacity>
-
-                      {typeof formik.errors.resolutionPhotos ===
-                        "string" &&
-                        formik.touched.resolutionPhotos && (
+                      {typeof formik.errors.incidentPhotos === "string" &&
+                        formik.touched.incidentPhotos && (
                           <Text style={styles.errorText}>
-                            {formik.errors.resolutionPhotos}
+                            {formik.errors.incidentPhotos}
                           </Text>
                         )}
                     </View>
                   )}
                 </FieldArray>
 
-                <Text style={styles.fieldLabel}>
-                  Resolution Type? *
-                </Text>
+                <Text style={styles.fieldLabel}>Resolution Type? *</Text>
 
                 <ScrollView
                   horizontal
@@ -928,15 +824,14 @@ function VolunteerIncidentsReport({ navigation }) {
                         onPress={() =>
                           formik.setFieldValue(
                             "resolutionType",
-                            String(rt.resolution_type_id)
+                            String(rt.resolution_type_id),
                           )
                         }
                       >
                         <Text
                           style={[
                             styles.selectPillText,
-                            active &&
-                              styles.selectPillTextActive,
+                            active && styles.selectPillTextActive,
                           ]}
                         >
                           {rt.resolution_type_name}
@@ -962,9 +857,7 @@ function VolunteerIncidentsReport({ navigation }) {
                     <TextInput
                       style={styles.input}
                       value={formik.values.othersResolvedType}
-                      onChangeText={formik.handleChange(
-                        "othersResolvedType"
-                      )}
+                      onChangeText={formik.handleChange("othersResolvedType")}
                       placeholder="Enter other resolution type"
                     />
 
@@ -976,9 +869,7 @@ function VolunteerIncidentsReport({ navigation }) {
                   </>
                 )}
 
-                <Text style={styles.fieldLabel}>
-                  RRRT Van Deployed? *
-                </Text>
+                <Text style={styles.fieldLabel}>RRRT Van Deployed? *</Text>
 
                 <PillSelector
                   options={[
@@ -986,27 +877,21 @@ function VolunteerIncidentsReport({ navigation }) {
                     { label: "No", value: "false" },
                   ]}
                   value={formik.values.rrrtVanDeployed}
-                  onChange={(v) =>
-                    formik.setFieldValue("rrrtVanDeployed", v)
-                  }
+                  onChange={(v) => formik.setFieldValue("rrrtVanDeployed", v)}
                   error={
                     formik.touched.rrrtVanDeployed &&
                     formik.errors.rrrtVanDeployed
                   }
                 />
 
-                <Text style={styles.fieldLabel}>
-                  Remarks
-                </Text>
+                <Text style={styles.fieldLabel}>Remarks</Text>
 
                 <TextInput
                   style={[styles.input, styles.textArea]}
                   multiline
                   numberOfLines={4}
                   value={formik.values.acceptRemarks}
-                  onChangeText={(t) =>
-                    formik.setFieldValue("acceptRemarks", t)
-                  }
+                  onChangeText={(t) => formik.setFieldValue("acceptRemarks", t)}
                   onBlur={formik.handleBlur("acceptRemarks")}
                   placeholder="Enter remarks"
                 />
@@ -1022,29 +907,17 @@ function VolunteerIncidentsReport({ navigation }) {
 
             <View style={styles.modalFooter}>
               <TouchableOpacity
-                style={[
-                  styles.footerBtn,
-                  styles.footerBtnSecondary,
-                ]}
+                style={[styles.footerBtn, styles.footerBtnSecondary]}
                 onPress={closeResolveModal}
               >
-                <Text style={styles.footerBtnSecondaryText}>
-                  Close
-                </Text>
+                <Text style={styles.footerBtnSecondaryText}>Close</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[
-                  styles.footerBtn,
-                  styles.footerBtnPrimary,
-                ]}
+                style={[styles.footerBtn, styles.footerBtnPrimary]}
                 onPress={formik.handleSubmit}
               >
-                <Ionicons
-                  name="save-outline"
-                  size={16}
-                  color="#fff"
-                />
+                <Ionicons name="save-outline" size={16} color="#fff" />
 
                 <Text style={styles.footerBtnPrimaryText}>
                   Save Verification
@@ -1066,18 +939,10 @@ function VolunteerIncidentsReport({ navigation }) {
         <View style={styles.modalBackdrop}>
           <View style={styles.modalSheet}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>
-                Incident Details
-              </Text>
+              <Text style={styles.modalTitle}>Incident Details</Text>
 
-              <TouchableOpacity
-                onPress={() => setDetailIncident(null)}
-              >
-                <Ionicons
-                  name="close"
-                  size={22}
-                  color="#fff"
-                />
+              <TouchableOpacity onPress={() => setDetailIncident(null)}>
+                <Ionicons name="close" size={22} color="#fff" />
               </TouchableOpacity>
             </View>
 
@@ -1091,64 +956,42 @@ function VolunteerIncidentsReport({ navigation }) {
                       marginBottom: 14,
                     }}
                   >
-                    <StatusPill
-                      text="Resolved"
-                      tone="success"
-                    />
+                    <StatusPill text="Resolved" tone="success" />
 
                     <SeverityPill
-                      severity={
-                        detailIncident.severity_of_urgency
-                      }
+                      severity={detailIncident.severity_of_urgency}
                     />
                   </View>
 
-                  <Text style={styles.sectionTitle}>
-                    Incident Timeline
-                  </Text>
+                  <Text style={styles.sectionTitle}>Incident Timeline</Text>
 
                   <View style={styles.timelineWrap}>
                     {[
                       {
                         label: "Reported",
-                        value: formatDate(
-                          detailIncident.reportedat
-                        ),
+                        value: formatDate(detailIncident.reportedat),
                       },
                       {
                         label: "Accepted",
-                        value: formatDate(
-                          detailIncident.acceptedat
-                        ),
+                        value: formatDate(detailIncident.acceptedat),
                       },
                       {
                         label: "Resolved",
-                        value: formatDate(
-                          detailIncident.resolvedat
-                        ),
+                        value: formatDate(detailIncident.resolvedat),
                       },
                     ].map((s, i) => (
-                      <View
-                        key={i}
-                        style={styles.timelineItem}
-                      >
+                      <View key={i} style={styles.timelineItem}>
                         <View style={styles.timelineDot} />
 
-                        <Text style={styles.timelineLabel}>
-                          {s.label}
-                        </Text>
+                        <Text style={styles.timelineLabel}>{s.label}</Text>
 
-                        <Text style={styles.timelineValue}>
-                          {s.value}
-                        </Text>
+                        <Text style={styles.timelineValue}>{s.value}</Text>
                       </View>
                     ))}
                   </View>
 
                   <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>
-                      Basic Information
-                    </Text>
+                    <Text style={styles.sectionTitle}>Basic Information</Text>
 
                     <DetailRow
                       label="Reference ID"
@@ -1172,9 +1015,7 @@ function VolunteerIncidentsReport({ navigation }) {
                   </View>
 
                   <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>
-                      Location Details
-                    </Text>
+                    <Text style={styles.sectionTitle}>Location Details</Text>
 
                     <DetailRow
                       label="Location"
@@ -1187,78 +1028,62 @@ function VolunteerIncidentsReport({ navigation }) {
                     />
                   </View>
 
-                  {!!detailIncident.latitude &&
-                    !!detailIncident.longitude && (
-                      <TouchableOpacity
-                        style={styles.mapCard}
-                        onPress={() =>
-                          Linking.openURL(
-                            `https://www.openstreetmap.org/?mlat=${detailIncident.latitude}&mlon=${detailIncident.longitude}#map=16/${detailIncident.latitude}/${detailIncident.longitude}`
-                          )
-                        }
+                  {!!detailIncident.latitude && !!detailIncident.longitude && (
+                    <TouchableOpacity
+                      style={styles.mapCard}
+                      onPress={() =>
+                        Linking.openURL(
+                          `https://www.openstreetmap.org/?mlat=${detailIncident.latitude}&mlon=${detailIncident.longitude}#map=16/${detailIncident.latitude}/${detailIncident.longitude}`,
+                        )
+                      }
+                    >
+                      <Ionicons
+                        name="map-outline"
+                        size={22}
+                        color={GREEN.leaf}
+                      />
+
+                      <View
+                        style={{
+                          flex: 1,
+                          marginLeft: 10,
+                        }}
                       >
-                        <Ionicons
-                          name="map-outline"
-                          size={22}
-                          color={GREEN.leaf}
-                        />
+                        <Text style={styles.mapCardTitle}>Location Map</Text>
 
-                        <View
-                          style={{
-                            flex: 1,
-                            marginLeft: 10,
-                          }}
-                        >
-                          <Text style={styles.mapCardTitle}>
-                            Location Map
-                          </Text>
+                        <Text style={styles.mapCardSub}>
+                          {detailIncident.latitude}, {detailIncident.longitude}
+                        </Text>
+                      </View>
 
-                          <Text style={styles.mapCardSub}>
-                            {detailIncident.latitude},{" "}
-                            {detailIncident.longitude}
-                          </Text>
-                        </View>
-
-                        <Ionicons
-                          name="chevron-forward"
-                          size={18}
-                          color={GREEN.leaf}
-                        />
-                      </TouchableOpacity>
-                    )}
+                      <Ionicons
+                        name="chevron-forward"
+                        size={18}
+                        color={GREEN.leaf}
+                      />
+                    </TouchableOpacity>
+                  )}
 
                   <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>
-                      Description
-                    </Text>
+                    <Text style={styles.sectionTitle}>Description</Text>
 
                     <Text style={styles.desc}>
-                      {detailIncident.description ||
-                        "No description provided"}
+                      {detailIncident.description || "No description provided"}
                     </Text>
                   </View>
 
                   <View style={styles.section}>
                     <Text style={styles.sectionTitle}>
                       Report Photos (
-                      {
-                        parseJsonSafe(
-                          detailIncident.reportphotos
-                        ).length
-                      }
-                      )
+                      {parseJsonSafe(detailIncident.reportphotos).length})
                     </Text>
 
                     <PhotoStrip
-                      photos={parseJsonSafe(
-                        detailIncident.reportphotos
-                      )}
+                      photos={parseJsonSafe(detailIncident.reportphotos)}
                       onPress={(i) =>
                         openPhotoViewer(
-                          parseJsonSafe(
-                            detailIncident.reportphotos
-                          ),
-                          i
+                          parseJsonSafe(detailIncident.reportphotos),
+                          i,
                         )
                       }
                     />
@@ -1267,24 +1092,15 @@ function VolunteerIncidentsReport({ navigation }) {
                   <View style={styles.section}>
                     <Text style={styles.sectionTitle}>
                       Resolution Photos (
-                      {
-                        parseJsonSafe(
-                          detailIncident.resolutionphotos
-                        ).length
-                      }
-                      )
+                      {parseJsonSafe(detailIncident.resolutionphotos).length})
                     </Text>
 
                     <PhotoStrip
-                      photos={parseJsonSafe(
-                        detailIncident.resolutionphotos
-                      )}
+                      photos={parseJsonSafe(detailIncident.resolutionphotos)}
                       onPress={(i) =>
                         openPhotoViewer(
-                          parseJsonSafe(
-                            detailIncident.resolutionphotos
-                          ),
-                          i
+                          parseJsonSafe(detailIncident.resolutionphotos),
+                          i,
                         )
                       }
                     />
@@ -1309,11 +1125,7 @@ function VolunteerIncidentsReport({ navigation }) {
             style={styles.photoViewerClose}
             onPress={() => setPhotoViewer(null)}
           >
-            <Ionicons
-              name="close"
-              size={26}
-              color="#fff"
-            />
+            <Ionicons name="close" size={26} color="#fff" />
           </TouchableOpacity>
 
           {photoViewer && (
@@ -1327,10 +1139,7 @@ function VolunteerIncidentsReport({ navigation }) {
               }}
             >
               {photoViewer.list.map((p, i) => (
-                <View
-                  key={i}
-                  style={{ width: SCREEN_W }}
-                >
+                <View key={i} style={{ width: SCREEN_W }}>
                   <Image
                     source={{
                       uri: IMG_DOWNLOAD_URL + p,
@@ -1353,17 +1162,9 @@ function VolunteerIncidentsReport({ navigation }) {
 
 /* ---------- Reusable Photo Components ---------- */
 
-function PhotoThumb({
-  label,
-  photos,
-  onPress,
-  emptyText = "No Photos",
-}) {
+function PhotoThumb({ label, photos, onPress, emptyText = "No Photos" }) {
   return (
-    <TouchableOpacity
-      style={styles.photoThumbWrap}
-      onPress={onPress}
-    >
+    <TouchableOpacity style={styles.photoThumbWrap} onPress={onPress}>
       <Text style={styles.photoLabel}>{label}</Text>
 
       {photos.length > 0 ? (
@@ -1374,21 +1175,10 @@ function PhotoThumb({
           style={styles.photoThumb}
         />
       ) : (
-        <View
-          style={[
-            styles.photoThumb,
-            styles.photoEmpty,
-          ]}
-        >
-          <Ionicons
-            name="image-outline"
-            size={20}
-            color={GREEN.muted}
-          />
+        <View style={[styles.photoThumb, styles.photoEmpty]}>
+          <Ionicons name="image-outline" size={20} color={GREEN.muted} />
 
-          <Text style={styles.photoEmptyText}>
-            {emptyText}
-          </Text>
+          <Text style={styles.photoEmptyText}>{emptyText}</Text>
         </View>
       )}
     </TouchableOpacity>
@@ -1397,18 +1187,11 @@ function PhotoThumb({
 
 function PhotoStrip({ photos, onPress }) {
   if (!photos.length) {
-    return (
-      <Text style={styles.mutedText}>
-        No photos available
-      </Text>
-    );
+    return <Text style={styles.mutedText}>No photos available</Text>;
   }
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-    >
+    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
       <View
         style={{
           flexDirection: "row",
@@ -1416,10 +1199,7 @@ function PhotoStrip({ photos, onPress }) {
         }}
       >
         {photos.map((p, i) => (
-          <TouchableOpacity
-            key={i}
-            onPress={() => onPress(i)}
-          >
+          <TouchableOpacity key={i} onPress={() => onPress(i)}>
             <Image
               source={{
                 uri: IMG_DOWNLOAD_URL + p,
@@ -2001,5 +1781,23 @@ const styles = StyleSheet.create({
     padding: 6,
     backgroundColor: "rgba(255,255,255,0.15)",
     borderRadius: 20,
+  },
+
+  photoBtn: {
+    backgroundColor: "#E8F5F0",
+    borderWidth: 1,
+    borderColor: "#B7E1CE",
+    borderRadius: 10,
+    paddingVertical: 11,
+    paddingHorizontal: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  photoBtnText: {
+    color: "#0C0566",
+    fontSize: 13,
+    fontWeight: "700",
+    letterSpacing: 0.3,
   },
 });
