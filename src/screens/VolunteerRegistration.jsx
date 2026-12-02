@@ -18,8 +18,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
-import { useSelector, useDispatch } from "react-redux";
+import { useDispatch } from "react-redux";
 import * as ImagePicker from "expo-image-picker";
+import { Picker } from "@react-native-picker/picker";
 import {
   commonAPICall,
   CONTEXT_HEADING,
@@ -27,7 +28,13 @@ import {
   VOLUNTEEROTP,
   VOLUNTEEROTPVERIFY,
 } from "../utils/utils";
-
+import {
+  GetMandals,
+  GetMandalsNew,
+  GetVillagesNew,
+  new_dist,
+} from "../utils/CommonFunctions";
+import DateTimePicker from "@react-native-community/datetimepicker";
 /* ---------- Theme ---------- */
 const GREEN = {
   deep: "#1B5E20",
@@ -47,11 +54,33 @@ const GREEN = {
 
 const { width: SCREEN_W } = Dimensions.get("window");
 
-/* ---------- Validation helpers ---------- */
+/* ---------- Helpers ---------- */
 const validateAadhaar = (aadhaar) => {
   if (!aadhaar) return false;
   const digits = String(aadhaar).replace(/\D/g, "");
   return digits.length === 12;
+};
+
+// Normalises whatever shape the mandal/village API returns into {value, label}.
+// Adjust the keys here if your API uses different field names.
+const toOption = (item) => {
+  if (item === null || item === undefined) return { value: "", label: "" };
+  if (typeof item !== "object") {
+    return { value: String(item), label: String(item) };
+  }
+  return {
+    value: String(
+      item.id ?? item.value ?? item.mandalId ?? item.villageId ?? item.code ?? ""
+    ),
+    label: String(
+      item.name ??
+        item.label ??
+        item.mandalName ??
+        item.villageName ??
+        item.id ??
+        ""
+    ),
+  };
 };
 
 /* ==========================================================
@@ -68,11 +97,14 @@ function VolunteerRegistration({ navigation }) {
   const [otpValues, setOtpValues] = useState(["", "", "", "", "", ""]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const [mandals, setMandals] = useState([]);
+  const [villages, setVillages] = useState([]);
+
   const [showValidationModal, setShowValidationModal] = useState(false);
   const [validationErrors, setValidationErrors] = useState([]);
 
   const otpInputRefs = useRef([]);
-
+const [showDatePicker, setShowDatePicker] = useState(false);
   /* ---------- Static option lists ---------- */
   const fieldActivities = [
     { value: "1", label: "Crowd Control" },
@@ -117,9 +149,10 @@ function VolunteerRegistration({ navigation }) {
     fieldDuty: Yup.string().test(
       "fieldDuty-required",
       "Please select Field Duty status",
-      function (value, { parent }) {
+      function (value) {
+        const { parent } = this;
         if (parent.physicalFitness === "true") {
-          return value && ["true", "false"].includes(value);
+          return !!value && ["true", "false"].includes(value);
         }
         return true;
       }
@@ -143,11 +176,9 @@ function VolunteerRegistration({ navigation }) {
     volunteerInvolvement: Yup.array().test(
       "volunteerInvolvement-required",
       "Please select at least one activity",
-      function (value, { parent }) {
-        if (
-          parent.physicalFitness === "true" &&
-          parent.fieldDuty !== undefined
-        ) {
+      function (value) {
+        const { parent } = this;
+        if (parent.physicalFitness === "true" && parent.fieldDuty) {
           return Array.isArray(value) && value.length > 0;
         }
         return true;
@@ -155,7 +186,7 @@ function VolunteerRegistration({ navigation }) {
     ),
 
     otherVolunteerInvolvement: Yup.string().when("volunteerInvolvement", {
-      is: (val) => val?.includes("12"),
+      is: (val) => Array.isArray(val) && val.includes("12"),
       then: (schema) => schema.required("Please specify others"),
       otherwise: (schema) => schema.notRequired(),
     }),
@@ -188,8 +219,33 @@ function VolunteerRegistration({ navigation }) {
     },
   });
 
+  /* ---------- District → Mandal → Village cascade ---------- */
+  const onDistrictChange = (value) => {
+    formik.setFieldValue("district", value);
+    formik.setFieldValue("mandal", "");
+    formik.setFieldValue("village", "");
+    setMandals([]);
+    setVillages([]);
+    if (value) GetMandalsNew(value, setMandals, dispatch);
+  };
+  const onMandalChange = (value) => {
+    formik.setFieldValue("mandal", value);
+    formik.setFieldValue("village", "");
+    setVillages([]);
+    if (value) GetVillagesNew(formik.values.district,value, setVillages, dispatch);
+  };
+
   /* ---------- Validation + OTP flow ---------- */
   const handleGetOtp = async () => {
+    // Mark every field touched so inline errors show up as well
+    formik.setTouched(
+      Object.keys(formik.values).reduce(
+        (acc, k) => ({ ...acc, [k]: true }),
+        {}
+      ),
+      false
+    );
+
     const errors = await formik.validateForm();
     const errorsArray = [];
 
@@ -224,64 +280,39 @@ function VolunteerRegistration({ navigation }) {
     });
 
     /* Additional conditional checks (safety net) */
-    if (formik.values.physicalFitness === "true" && !formik.values.fieldDuty) {
-      if (!errorsArray.some((e) => e.field === "Field Duty Preference")) {
-        errorsArray.push({
-          field: "Field Duty Preference",
-          message: "Please select Field Duty status",
-        });
+    const addIfMissing = (field, message) => {
+      if (!errorsArray.some((e) => e.field === field)) {
+        errorsArray.push({ field, message });
       }
+    };
+
+    if (formik.values.physicalFitness === "true" && !formik.values.fieldDuty) {
+      addIfMissing("Field Duty Preference", "Please select Field Duty status");
     }
     if (
       formik.values.physicalFitness === "true" &&
       formik.values.fieldDuty &&
       formik.values.volunteerInvolvement.length === 0
     ) {
-      if (!errorsArray.some((e) => e.field === "Activity of Interest")) {
-        errorsArray.push({
-          field: "Activity of Interest",
-          message: "Please select at least one activity",
-        });
-      }
+      addIfMissing("Activity of Interest", "Please select at least one activity");
     }
     if (
       formik.values.volunteerInvolvement.includes("12") &&
       !formik.values.otherVolunteerInvolvement
     ) {
-      if (!errorsArray.some((e) => e.field === "Other Activity")) {
-        errorsArray.push({
-          field: "Other Activity",
-          message: "Please specify other activity",
-        });
-      }
+      addIfMissing("Other Activity", "Please specify other activity");
     }
     if (!formik.values.volunteerPhoto) {
-      if (!errorsArray.some((e) => e.field === "Volunteer Photograph")) {
-        errorsArray.push({
-          field: "Volunteer Photograph",
-          message: "Required",
-        });
-      }
+      addIfMissing("Volunteer Photograph", "Required");
     }
     if (!formik.values.backgroundConsent) {
-      if (
-        !errorsArray.some(
-          (e) => e.field === "Background Verification Consent"
-        )
-      ) {
-        errorsArray.push({
-          field: "Background Verification Consent",
-          message: "You must agree to background verification",
-        });
-      }
+      addIfMissing(
+        "Background Verification Consent",
+        "You must agree to background verification"
+      );
     }
     if (formik.values.priorExperience.length === 0) {
-      if (!errorsArray.some((e) => e.field === "Prior Experience")) {
-        errorsArray.push({
-          field: "Prior Experience",
-          message: "Please select at least one option",
-        });
-      }
+      addIfMissing("Prior Experience", "Please select at least one option");
     }
 
     if (errorsArray.length > 0) {
@@ -388,6 +419,7 @@ function VolunteerRegistration({ navigation }) {
         res?.data?.status === "failure" ||
         res?.data?.message === "Invalid OTP."
       ) {
+        Alert.alert("Invalid OTP", "The OTP you entered is incorrect.");
         return;
       }
 
@@ -401,6 +433,8 @@ function VolunteerRegistration({ navigation }) {
 
       if (registrationResponse?.status === 200) {
         formik.resetForm();
+        setMandals([]);
+        setVillages([]);
         setOtpValues(["", "", "", "", "", ""]);
         setShowOtpModal(false);
         Alert.alert("Success", "Volunteer registered successfully.");
@@ -426,6 +460,7 @@ function VolunteerRegistration({ navigation }) {
     } else if (formik.values.physicalFitness === "true") {
       setShowFieldDuty(true);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formik.values.physicalFitness]);
 
   useEffect(() => {
@@ -443,6 +478,7 @@ function VolunteerRegistration({ navigation }) {
       formik.setFieldValue("volunteerInvolvement", []);
       formik.setFieldValue("otherVolunteerInvolvement", "");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formik.values.fieldDuty]);
 
   /* ---------- Checkbox helpers ---------- */
@@ -498,8 +534,7 @@ function VolunteerRegistration({ navigation }) {
       const asset = result.assets[0];
 
       // TODO: upload `asset.uri` to your bucket (S3/ImageBucket), then
-      // set the returned URL into formik. As a shortcut for local testing,
-      // we store the local URI:
+      // set the returned URL into formik. For local testing we store the URI.
       formik.setFieldValue("volunteerPhoto", asset.uri);
     } catch (e) {
       Alert.alert("Error", "Could not pick image.");
@@ -567,6 +602,7 @@ function VolunteerRegistration({ navigation }) {
                   onBlur={formik.handleBlur("aadhaar")}
                   maxLength={12}
                   keyboardType="numeric"
+                  caretHidden
                 />
                 <View pointerEvents="none" style={styles.maskOverlay}>
                   <Text style={styles.maskText}>
@@ -598,6 +634,7 @@ function VolunteerRegistration({ navigation }) {
                   const d = t.replace(/\D/g, "").slice(0, 10);
                   formik.setFieldValue("mobileNo", d);
                 }}
+                onBlur={formik.handleBlur("mobileNo")}
                 keyboardType="numeric"
                 maxLength={10}
               />
@@ -617,18 +654,51 @@ function VolunteerRegistration({ navigation }) {
               {err("gender")}
             </Field>
 
-            <Field label="Date of Birth (YYYY-MM-DD) *">
-              <TextInput
-                style={styles.input}
-                value={formik.values.dateOfBirth}
-                onChangeText={formik.handleChange("dateOfBirth")}
-                onBlur={formik.handleBlur("dateOfBirth")}
-                placeholder="1990-01-31"
-                keyboardType="numbers-and-punctuation"
-              />
-              {err("dateOfBirth")}
-            </Field>
+          <Field label="Date of Birth (YYYY-MM-DD) *">
+  <TouchableOpacity
+    activeOpacity={0.8}
+    onPress={() => setShowDatePicker(true)}
+  >
+    <TextInput
+      style={styles.input}
+      value={formik.values.dateOfBirth}
+      placeholder="YYYY-MM-DD"
+      editable={false}
+      pointerEvents="none"
+    />
+  </TouchableOpacity>
 
+  {showDatePicker && (
+    <DateTimePicker
+      value={
+        formik.values.dateOfBirth
+          ? new Date(`${formik.values.dateOfBirth}T00:00:00`)
+          : new Date()
+      }
+      mode="date"
+      display={Platform.OS === "ios" ? "spinner" : "default"}
+      maximumDate={new Date()}
+      onChange={(event, selectedDate) => {
+        if (Platform.OS === "android") {
+          setShowDatePicker(false);
+        }
+
+        if (event.type === "set" && selectedDate) {
+          const formattedDate = [
+            selectedDate.getFullYear(),
+            String(selectedDate.getMonth() + 1).padStart(2, "0"),
+            String(selectedDate.getDate()).padStart(2, "0"),
+          ].join("-");
+
+          formik.setFieldValue("dateOfBirth", formattedDate);
+          formik.setFieldTouched("dateOfBirth", true);
+        }
+      }}
+    />
+  )}
+
+  {err("dateOfBirth")}
+</Field>
             {/* ---------- Section 2: Physical Fitness ---------- */}
             <SectionHeader
               icon="fitness-outline"
@@ -681,9 +751,8 @@ function VolunteerRegistration({ navigation }) {
                 >
                   <View style={styles.checkList}>
                     {activityOptions.map((opt) => {
-                      const checked = formik.values.volunteerInvolvement.includes(
-                        opt.value
-                      );
+                      const checked =
+                        formik.values.volunteerInvolvement.includes(opt.value);
                       return (
                         <CheckRow
                           key={opt.value}
@@ -720,29 +789,60 @@ function VolunteerRegistration({ navigation }) {
             />
 
             <Field label="District *">
-              <TextInput
-                style={styles.input}
-                value={formik.values.district}
-                onChangeText={formik.handleChange("district")}
-              />
+              <View style={styles.pickerWrap}>
+                <Picker
+                  selectedValue={formik.values.district}
+                  onValueChange={onDistrictChange}
+                >
+                  <Picker.Item label="Select District" value="" />
+                  {new_dist.map((dist) => (
+  <Picker.Item
+    key={dist.dist_code}
+    label={dist.dist_name}
+    value={dist.dist_code}
+  />
+))}
+                </Picker>
+              </View>
               {err("district")}
             </Field>
-
             <Field label="Mandal *">
-              <TextInput
-                style={styles.input}
-                value={formik.values.mandal}
-                onChangeText={formik.handleChange("mandal")}
-              />
+              <View style={styles.pickerWrap}>
+                <Picker
+                  selectedValue={formik.values.mandal}
+                  onValueChange={onMandalChange}
+                  enabled={mandals.length > 0}
+                >
+                  <Picker.Item label="Select Mandal" value="" />
+                  {mandals.map((m, i) => (
+                      <Picker.Item
+                        key={`${m.mandal_code}-${i}`}
+                        label={m.mandal_name}
+                        value={m.mandal_code}
+                      />
+                    )
+                  )}
+                </Picker>
+              </View>
               {err("mandal")}
             </Field>
-
             <Field label="Village *">
-              <TextInput
-                style={styles.input}
-                value={formik.values.village}
-                onChangeText={formik.handleChange("village")}
-              />
+              <View style={styles.pickerWrap}>
+                <Picker
+                  selectedValue={formik.values.village}
+                  onValueChange={(v) => formik.setFieldValue("village", v)}
+                  enabled={villages.length > 0}
+                >
+                  <Picker.Item label="Select Village" value="" />
+                  {villages.map((v, i) => (
+                      <Picker.Item
+                        key={`${v.village_code}-${i}`}
+                        label={v.village_name}
+                        value={v.village_code}
+                      />
+                    ))}
+                </Picker>
+              </View>
               {err("village")}
             </Field>
 
@@ -751,6 +851,7 @@ function VolunteerRegistration({ navigation }) {
                 style={styles.input}
                 value={formik.values.surveyOrHouseNo}
                 onChangeText={formik.handleChange("surveyOrHouseNo")}
+                onBlur={formik.handleBlur("surveyOrHouseNo")}
               />
               {err("surveyOrHouseNo")}
             </Field>
@@ -760,6 +861,7 @@ function VolunteerRegistration({ navigation }) {
                 style={styles.input}
                 value={formik.values.landmark}
                 onChangeText={formik.handleChange("landmark")}
+                onBlur={formik.handleBlur("landmark")}
               />
               {err("landmark")}
             </Field>
@@ -772,6 +874,7 @@ function VolunteerRegistration({ navigation }) {
                   const d = t.replace(/\D/g, "").slice(0, 6);
                   formik.setFieldValue("pinCode", d);
                 }}
+                onBlur={formik.handleBlur("pinCode")}
                 keyboardType="numeric"
                 maxLength={6}
               />
@@ -816,9 +919,7 @@ function VolunteerRegistration({ navigation }) {
               >
                 <Ionicons name="image-outline" size={18} color="#fff" />
                 <Text style={styles.uploadBtnText}>
-                  {formik.values.volunteerPhoto
-                    ? "Change Photo"
-                    : "Pick Photo"}
+                  {formik.values.volunteerPhoto ? "Change Photo" : "Pick Photo"}
                 </Text>
               </TouchableOpacity>
               {formik.values.volunteerPhoto ? (
@@ -868,10 +969,7 @@ function VolunteerRegistration({ navigation }) {
 
             {/* Get OTP button */}
             <TouchableOpacity
-              style={[
-                styles.submitBtn,
-                isSubmitting && { opacity: 0.6 },
-              ]}
+              style={[styles.submitBtn, isSubmitting && { opacity: 0.6 }]}
               disabled={isSubmitting}
               onPress={handleGetOtp}
             >
@@ -879,11 +977,7 @@ function VolunteerRegistration({ navigation }) {
                 <ActivityIndicator color="#fff" />
               ) : (
                 <>
-                  <Ionicons
-                    name="lock-open-outline"
-                    size={18}
-                    color="#fff"
-                  />
+                  <Ionicons name="lock-open-outline" size={18} color="#fff" />
                   <Text style={styles.submitBtnText}>Get OTP & Submit</Text>
                 </>
               )}
@@ -910,11 +1004,7 @@ function VolunteerRegistration({ navigation }) {
             <ScrollView style={{ maxHeight: 380 }}>
               {validationErrors.map((e, i) => (
                 <View key={i} style={styles.validationRow}>
-                  <Ionicons
-                    name="close-circle"
-                    size={16}
-                    color={GREEN.danger}
-                  />
+                  <Ionicons name="close-circle" size={16} color={GREEN.danger} />
                   <Text style={styles.validationText}>
                     <Text style={{ fontWeight: "800" }}>{e.field}: </Text>
                     {e.message}
@@ -960,7 +1050,6 @@ function VolunteerRegistration({ navigation }) {
                   keyboardType="numeric"
                   onChangeText={(t) => handleOtpChange(i, t)}
                   onKeyPress={(e) => handleOtpKeyPress(i, e)}
-                  onFocus={(e) => e.target?.select?.()}
                   selectTextOnFocus
                 />
               ))}
@@ -1041,9 +1130,7 @@ function PillGroup({ options, value, onChange }) {
             activeOpacity={0.8}
             style={[styles.pill, active && styles.pillActive]}
           >
-            <Text
-              style={[styles.pillText, active && styles.pillTextActive]}
-            >
+            <Text style={[styles.pillText, active && styles.pillTextActive]}>
               {o.label}
             </Text>
           </TouchableOpacity>
@@ -1136,6 +1223,13 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: GREEN.text,
     backgroundColor: "#fff",
+  },
+  pickerWrap: {
+    borderWidth: 1.5,
+    borderColor: GREEN.border,
+    borderRadius: 10,
+    backgroundColor: "#fff",
+    overflow: "hidden",
   },
   maskOverlay: {
     position: "absolute",

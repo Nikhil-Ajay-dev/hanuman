@@ -191,7 +191,10 @@ export const FRSREGISTRATION = "/api/user/createEmployeeRegistration";
 export const GET_DISTRICTS = "/api/open/new-villages"; // Note: This seems to be for villages, you may need a dedicated districts API
 export const GET_MANDALS = "api/open/mandals?";
 export const GET_VILLAGES = "/api/open/new-villages";
+export const NEWMANDALS = "api/open/regions?";
+ export const NEWVILLAGES = "api/open/villages?";
 
+ 
 // Aadhaar Verification APIs
 export const GENERATE_AADHAAR_OTP = "api/open/generateOtp";
 export const VERIFY_AADHAAR_OTP = "api/open/ekycOtp";
