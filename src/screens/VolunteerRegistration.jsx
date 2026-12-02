@@ -226,14 +226,13 @@ const [showDatePicker, setShowDatePicker] = useState(false);
     formik.setFieldValue("village", "");
     setMandals([]);
     setVillages([]);
-    if (value) GetMandals(value, setMandals, dispatch);
+    if (value) GetMandalsNew(value, setMandals, dispatch);
   };
-
   const onMandalChange = (value) => {
     formik.setFieldValue("mandal", value);
     formik.setFieldValue("village", "");
     setVillages([]);
-    if (value) GetVillagesNew(value, setVillages, dispatch);
+    if (value) GetVillagesNew(formik.values.district,value, setVillages, dispatch);
   };
 
   /* ---------- Validation + OTP flow ---------- */
@@ -796,9 +795,13 @@ const [showDatePicker, setShowDatePicker] = useState(false);
                   onValueChange={onDistrictChange}
                 >
                   <Picker.Item label="Select District" value="" />
-                  {new_dist.map(({ dist_code, dist_name }) => (
-                    <Picker.Item key={dist_code} label={dist_name} value={dist_code} />
-                  ))}
+                  {new_dist.map((dist) => (
+  <Picker.Item
+    key={dist.dist_code}
+    label={dist.dist_name}
+    value={dist.dist_code}
+  />
+))}
                 </Picker>
               </View>
               {err("district")}
@@ -811,21 +814,18 @@ const [showDatePicker, setShowDatePicker] = useState(false);
                   enabled={mandals.length > 0}
                 >
                   <Picker.Item label="Select Mandal" value="" />
-                  {mandals.map((m, i) => {
-                    const o = toOption(m);
-                    return (
+                  {mandals.map((m, i) => (
                       <Picker.Item
-                        key={`${o.value}-${i}`}
-                        label={o.label}
-                        value={o.value}
+                        key={`${m.mandal_code}-${i}`}
+                        label={m.mandal_name}
+                        value={m.mandal_code}
                       />
-                    );
-                  })}
+                    )
+                  )}
                 </Picker>
               </View>
               {err("mandal")}
             </Field>
-
             <Field label="Village *">
               <View style={styles.pickerWrap}>
                 <Picker
@@ -834,16 +834,13 @@ const [showDatePicker, setShowDatePicker] = useState(false);
                   enabled={villages.length > 0}
                 >
                   <Picker.Item label="Select Village" value="" />
-                  {villages.map((v, i) => {
-                    const o = toOption(v);
-                    return (
+                  {villages.map((v, i) => (
                       <Picker.Item
-                        key={`${o.value}-${i}`}
-                        label={o.label}
-                        value={o.value}
+                        key={`${v.village_code}-${i}`}
+                        label={v.village_name}
+                        value={v.village_code}
                       />
-                    );
-                  })}
+                    ))}
                 </Picker>
               </View>
               {err("village")}

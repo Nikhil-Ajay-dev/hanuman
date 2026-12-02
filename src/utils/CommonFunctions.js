@@ -22,6 +22,8 @@ import {
   LOGOUT_END_POINT,
   MANDALSNEW,
   myAxios,
+  NEWMANDALS,
+  NEWVILLAGES,
   SUBMIT_FEEDBACK,
   TEAMLEADERDETAILS,
   VILLAGESNEW,
@@ -461,7 +463,7 @@ export const GetMandalsNew = async (distcode, setMandals, dispatch) => {
       const effectiveDistCode = distcode || "0";
 
       const response = await commonAPICall(
-        `${MANDALSNEW}zoneCode=${effectiveDistCode}&mandalCode=0`,
+        `${NEWMANDALS}zoneCode=${effectiveDistCode}&mandalCode=0`,
         {},
         "get",
         dispatch
@@ -487,7 +489,7 @@ export const GetVillagesNew = async (dist, mandal, setVillages, dispatch) => {
       const effectiveMandalCode = mandal === null ? "0" : mandal;
 
       const response = await commonAPICall(
-        `${VILLAGESNEW}distCode=${dist}&mandalCode=${effectiveMandalCode}`,
+        `${NEWVILLAGES}distCode=${dist}&mandalCode=${effectiveMandalCode}`,
         {},
         "get",
         dispatch

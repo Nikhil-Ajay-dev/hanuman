@@ -30,6 +30,8 @@ import {
 } from "../utils/utils";
 import ImageBucketRN from "../utils/ImageBucketRN";
 import DateTimePicker from "@react-native-community/datetimepicker";
+import { GetMandalsNew, GetVillagesNew, new_dist } from "../utils/CommonFunctions";
+import { Picker } from "@react-native-picker/picker";
 
 /* ---------- Theme ---------- */
 const GREEN = {
@@ -127,7 +129,8 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
   const [openPicker, setOpenPicker] = useState(null);
 
   const otpInputRefs = useRef([]);
-
+ const [mandals, setMandals] = useState([]);
+  const [villages, setVillages] = useState([]);
   /* ---------- Validation ---------- */
   const validationSchema = Yup.object().shape({
     district: Yup.string().required("District is required"),
@@ -395,6 +398,25 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
     );
     return s ? s.label : "Select Severity";
   };
+
+
+
+    const onDistrictChange = (value) => {
+      incidentFormik.setFieldValue("district", value);
+      incidentFormik.setFieldValue("mandal", "");
+      incidentFormik.setFieldValue("village", "");
+      setMandals([]);
+      setVillages([]);
+      if (value) GetMandalsNew(value, setMandals, dispatch);
+    };
+    const onMandalChange = (value) => {
+      incidentFormik.setFieldValue("mandal", value);
+      incidentFormik.setFieldValue("village", "");
+      setVillages([]);
+      if (value) GetVillagesNew(incidentFormik.values.district,value, setVillages, dispatch);
+    };
+
+
 
   /* ==========================================================
      RENDER
@@ -710,29 +732,60 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
             <SectionHeader icon="location-outline" title="Address Details" />
 
             <Field label="District *">
-              <TextInput
-                style={styles.input}
-                value={incidentFormik.values.district}
-                onChangeText={incidentFormik.handleChange("district")}
-              />
+              <View style={styles.pickerWrap}>
+                <Picker
+                  selectedValue={incidentFormik.values.district}
+                  onValueChange={onDistrictChange}
+                >
+                  <Picker.Item label="Select District" value="" />
+                  {new_dist.map((dist) => (
+  <Picker.Item
+    key={dist.dist_code}
+    label={dist.dist_name}
+    value={dist.dist_code}
+  />
+))}
+                </Picker>
+              </View>
               {err("district")}
             </Field>
-
             <Field label="Mandal *">
-              <TextInput
-                style={styles.input}
-                value={incidentFormik.values.mandal}
-                onChangeText={incidentFormik.handleChange("mandal")}
-              />
+              <View style={styles.pickerWrap}>
+                <Picker
+                  selectedValue={incidentFormik.values.mandal}
+                  onValueChange={onMandalChange}
+                  enabled={mandals.length > 0}
+                >
+                  <Picker.Item label="Select Mandal" value="" />
+                  {mandals.map((m, i) => (
+                      <Picker.Item
+                        key={`${m.mandal_code}-${i}`}
+                        label={m.mandal_name}
+                        value={m.mandal_code}
+                      />
+                    )
+                  )}
+                </Picker>
+              </View>
               {err("mandal")}
             </Field>
-
             <Field label="Village *">
-              <TextInput
-                style={styles.input}
-                value={incidentFormik.values.village}
-                onChangeText={incidentFormik.handleChange("village")}
-              />
+              <View style={styles.pickerWrap}>
+                <Picker
+                  selectedValue={incidentFormik.values.village}
+                  onValueChange={(v) => incidentFormik.setFieldValue("village", v)}
+                  enabled={villages.length > 0}
+                >
+                  <Picker.Item label="Select Village" value="" />
+                  {villages.map((v, i) => (
+                      <Picker.Item
+                        key={`${v.village_code}-${i}`}
+                        label={v.village_name}
+                        value={v.village_code}
+                      />
+                    ))}
+                </Picker>
+              </View>
               {err("village")}
             </Field>
 
@@ -1301,4 +1354,11 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   modalSecondaryBtnText: { color: GREEN.text, fontWeight: "800", fontSize: 13 },
+    pickerWrap: {
+    borderWidth: 1.5,
+    borderColor: GREEN.border,
+    borderRadius: 10,
+    backgroundColor: "#fff",
+    overflow: "hidden",
+  },
 });
