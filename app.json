@@ -1,3 +1,4 @@
+
 {
   "expo": {
     "name": "H.A.N.U.M.A.N",
@@ -6,21 +7,31 @@
     "orientation": "portrait",
     "icon": "./assets/logo.png",
     "userInterfaceStyle": "light",
+
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "buildArchs": ["arm64-v8a"],
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
+      ]
+    ],
+
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "forests.ap.hanuman"
     },
+
     "android": {
+      "package": "forests.ap.hanuman",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/logo.png",
-        "backgroundImage": "./assets/logo.png",
-        "monochromeImage": "./assets/logo.png"
-      },
-      "package": "forests.ap.hanuman"
-    },
-    "web": {
-      "favicon": "./assets/logo.png"
+        "foregroundImage": "./assets/logo.png"
+      }
     }
   }
 }
