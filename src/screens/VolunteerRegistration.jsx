@@ -35,6 +35,7 @@ import {
   new_dist,
 } from "../utils/CommonFunctions";
 import DateTimePicker from "@react-native-community/datetimepicker";
+import ImageBucketRN from "../utils/ImageBucketRN";
 /* ---------- Theme ---------- */
 const GREEN = {
   deep: "#1B5E20",
@@ -330,29 +331,19 @@ const [showDatePicker, setShowDatePicker] = useState(false);
       Alert.alert("Invalid", "Please enter a valid 10-digit mobile number");
       return;
     }
-
-    try {
-      setIsSubmitting(true);
-      const response = await commonAPICall(
+    const response = await commonAPICall(
         VOLUNTEEROTP + mobile,
         {},
         "post",
         dispatch
       );
-      if (response.status === 200) {
-        setOtpValues(["", "", "", "", "", ""]);
+if(response.status === 200){
+  setOtpValues(["", "", "", "", "", ""]);
         setShowOtpModal(true);
         setTimeout(() => {
           if (otpInputRefs.current[0]) otpInputRefs.current[0].focus();
         }, 150);
-      } else {
-        Alert.alert("Failed", "Failed to send OTP. Please try again.");
-      }
-    } catch (e) {
-      Alert.alert("Error", "Something went wrong. Please try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
+}
   };
 
   /* ---------- OTP handlers ---------- */
@@ -430,7 +421,6 @@ const [showDatePicker, setShowDatePicker] = useState(false);
         "POST",
         dispatch
       );
-
       if (registrationResponse?.status === 200) {
         formik.resetForm();
         setMandals([]);
@@ -915,7 +905,16 @@ const [showDatePicker, setShowDatePicker] = useState(false);
             <Field label="Volunteer Photograph *">
               <TouchableOpacity
                 style={styles.uploadBtn}
-                onPress={handlePickPhoto}
+                onPress={() =>
+                                          ImageBucketRN(
+                                            formik,
+                                            "APFD/CAMPA/registration-photos/", // same path as web
+                                            `volunteerPhoto`,    // same field name
+                                            20971520,                      // 20 MB
+                                            "all",                         // camera / gallery / files
+                                            dispatch                       // required by util
+                                          )
+                                        }
               >
                 <Ionicons name="image-outline" size={18} color="#fff" />
                 <Text style={styles.uploadBtnText}>

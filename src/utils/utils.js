@@ -300,3 +300,6 @@ export const VOLUNTEERMOBILEOTP = "/api/open/incident/send-otp?mobile=";
 export const createIncident = "api/open/createIncident";
 export const GETINCIDENTS = "api/open/animalIncidentTypes";
 
+export const VOLUNTEEROTP = "/api/open/volunteer/send-otp?mobile=";
+export const VOLUNTEEROTPVERIFY ='/api/open/verifyVolunteerOtp';
+export const CREATEVOLUNTEER = "api/open/createVolunteer";

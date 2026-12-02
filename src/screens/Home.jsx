@@ -421,11 +421,11 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: "center",
     paddingHorizontal: 22,
-    paddingTop: 250,
+    paddingTop: 350,
     paddingBottom: 35,
   },
   loginCard: {
-    backgroundColor: "rgba(255,255,255,0.50)",
+    backgroundColor: "rgba(255,255,255,0.70)",
     borderRadius: 28,
     padding: 22,
     borderWidth: 1,
@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 12,
   },
-  fieldBlock: { marginBottom: 20 },
+  fieldBlock: { marginBottom: 10 },
   inputWrapper: {
     minHeight: 58,
     borderWidth: 1,
