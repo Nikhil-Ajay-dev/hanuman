@@ -12,6 +12,7 @@ import {
   Image,
   StatusBar,
   ActivityIndicator,
+  Linking,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFormik } from "formik";
@@ -27,6 +28,9 @@ import { login } from "../actions";
 import { useNavigation } from "@react-navigation/native";
 import axios from "axios";
 
+const HELPLINE_DISPLAY = "1800-425-5909";
+const HELPLINE_TEL = "tel:18004255909";
+
 const GREEN = {
   deep: "#1B5E20",
   leaf: "#2E7D32",
@@ -39,43 +43,41 @@ const GREEN = {
 };
 
 function Home() {
+  const dispatch = useDispatch();
+  const navigation = useNavigation();
+
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-
-  const navigation = useNavigation();
 
   const [captchaImage, setCaptchaImage] = useState("");
   const [storedCaptchaId, setStoredCaptchaId] = useState("");
   const [captchaLoading, setCaptchaLoading] = useState(false);
 
-
- const devprodstatus = async () => {
-  try {
-    const res = await axios.get(
-      "https://swapi.dev.nidhi.apcfss.in/apsawmills/api/open/getHarithaStatus"
-    );
-
-    if (res.status === 200) {
-      const hanuman = res.data.harithaStatus.find(
-        (item) => item.name === "Hanuman"
+  const devprodstatus = async () => {
+    try {
+      const res = await axios.get(
+        "https://swapi.dev.nidhi.apcfss.in/apsawmills/api/open/getHarithaStatus"
       );
 
-      if (hanuman) {
-        dispatch({
-          type: hanuman.status ? "SHOW_DEV" : "SHOW_PROD",
-        });
+      if (res.status === 200) {
+        const hanuman = res.data.harithaStatus.find(
+          (item) => item.name === "Hanuman"
+        );
+
+        if (hanuman) {
+          dispatch({
+            type: hanuman.status ? "SHOW_DEV" : "SHOW_PROD",
+          });
+        }
       }
+    } catch (error) {
+      console.error("Error fetching status:", error);
     }
-  } catch (error) {
-    console.error("Error fetching status:", error);
-  }
-};
+  };
 
-useEffect(() => {
-  devprodstatus();
-}, []);
-
-  const dispatch = useDispatch();
+  useEffect(() => {
+    devprodstatus();
+  }, []);
 
   const formik = useFormik({
     initialValues: { username: "", password: "", captcha: "" },
@@ -115,7 +117,7 @@ useEffect(() => {
         dispatch
       );
       if (response.status === 200) {
-        const payload = {
+        const loginPayload = {
           isLoggedIn: true,
           isDefaultPassword: response.data.isDefaultPassword,
           isProfileUpdated: response.data.isProfileUpdated,
@@ -139,7 +141,7 @@ useEffect(() => {
           loginLocation: response.data.location,
         };
 
-        dispatch(login(payload));
+        dispatch(login(loginPayload));
 
         const currentTime = new Date().getHours();
         const welcomeMsg =
@@ -193,6 +195,12 @@ useEffect(() => {
   useEffect(() => {
     generateCaptcha();
   }, []);
+
+  const callHelpline = () => {
+    Linking.openURL(HELPLINE_TEL).catch(() =>
+      showErrorToast("Unable to open the dialer")
+    );
+  };
 
   return (
     <ImageBackground
@@ -350,7 +358,7 @@ useEffect(() => {
               <Ionicons name="arrow-forward" size={22} color="#FFFFFF" />
             </TouchableOpacity>
 
-            {/* ---------- NEW: two navigation buttons under SIGN IN ---------- */}
+            {/* ---------- Navigation buttons under SIGN IN ---------- */}
             <View style={styles.divider}>
               <View style={styles.dividerLine} />
               <Text style={styles.dividerText}>or continue without login</Text>
@@ -362,14 +370,8 @@ useEffect(() => {
               activeOpacity={0.85}
               onPress={() => navigation.navigate("VolunteerRegistration")}
             >
-              <View
-                style={[styles.navIcon, { backgroundColor: GREEN.deep }]}
-              >
-                <Ionicons
-                  name="person-add-outline"
-                  size={20}
-                  color="#fff"
-                />
+              <View style={[styles.navIcon, { backgroundColor: GREEN.deep }]}>
+                <Ionicons name="person-add-outline" size={20} color="#fff" />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.navTitle}>Volunteer Registration</Text>
@@ -377,11 +379,7 @@ useEffect(() => {
                   Register new VAJRAA volunteers
                 </Text>
               </View>
-              <Ionicons
-                name="chevron-forward"
-                size={20}
-                color={GREEN.deep}
-              />
+              <Ionicons name="chevron-forward" size={20} color={GREEN.deep} />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -389,20 +387,30 @@ useEffect(() => {
               activeOpacity={0.85}
               onPress={() => navigation.navigate("IncidentReporting")}
             >
-              <View
-                style={[styles.navIcon, { backgroundColor: GREEN.leaf }]}
-              >
+              <View style={[styles.navIcon, { backgroundColor: GREEN.leaf }]}>
                 <Ionicons name="warning-outline" size={20} color="#fff" />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.navTitle}>Incident Reporting</Text>
                 <Text style={styles.navSub}>View & report field incidents</Text>
               </View>
-              <Ionicons
-                name="chevron-forward"
-                size={20}
-                color={GREEN.leaf}
-              />
+              <Ionicons name="chevron-forward" size={20} color={GREEN.leaf} />
+            </TouchableOpacity>
+
+            {/* ---------- Helpline ---------- */}
+            <TouchableOpacity
+              style={styles.helpline}
+              activeOpacity={0.85}
+              onPress={callHelpline}
+            >
+              <View style={styles.helplineIcon}>
+                <Ionicons name="call" size={18} color="#fff" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.helplineLabel}>Helpline (Toll Free)</Text>
+                <Text style={styles.helplineNumber}>{HELPLINE_DISPLAY}</Text>
+              </View>
+              <Text style={styles.helplineCall}>Call</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -420,7 +428,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: "center",
     paddingHorizontal: 22,
-    paddingTop: 350,
+    paddingTop: 300,
     paddingBottom: 35,
   },
   loginCard: {
@@ -510,7 +518,7 @@ const styles = StyleSheet.create({
     marginLeft: 5,
   },
 
-  /* ---------- New styles for divider + nav buttons ---------- */
+  /* ---------- Divider + nav buttons ---------- */
   divider: {
     flexDirection: "row",
     alignItems: "center",
@@ -562,5 +570,49 @@ const styles = StyleSheet.create({
     color: "#5B7A5E",
     marginTop: 2,
     fontWeight: "600",
+  },
+
+  /* ---------- Helpline ---------- */
+  helpline: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginTop: 18,
+    backgroundColor: GREEN.soft,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: GREEN.border,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
+  helplineIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: GREEN.leaf,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  helplineLabel: {
+    fontSize: 11,
+    color: GREEN.muted,
+    fontWeight: "700",
+  },
+  helplineNumber: {
+    fontSize: 16,
+    color: GREEN.deep,
+    fontWeight: "800",
+    letterSpacing: 0.5,
+    marginTop: 1,
+  },
+  helplineCall: {
+    fontSize: 12,
+    fontWeight: "800",
+    color: "#fff",
+    backgroundColor: GREEN.leaf,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 10,
+    overflow: "hidden",
   },
 });
