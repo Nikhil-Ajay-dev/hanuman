@@ -29,6 +29,7 @@ import {
   VOLUNTEERMOBILEOTP,
 } from "../utils/utils";
 import ImageBucketRN from "../utils/ImageBucketRN";
+import DateTimePicker from "@react-native-community/datetimepicker";
 
 /* ---------- Theme ---------- */
 const GREEN = {
@@ -114,7 +115,8 @@ const IncidentReporting = ({ navigation }) => {
   const [INCIDENTS, setIncidents] = useState([]);
   const [pageLoading, setPageLoading] = useState(true);
   const [status, setStatus] = useState(false);
-
+const [showIncidentDatePicker, setShowIncidentDatePicker] = useState(false);
+const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [otpValues, setOtpValues] = useState(["", "", "", "", "", ""]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -498,25 +500,102 @@ const IncidentReporting = ({ navigation }) => {
               {err("incidentTypeId")}
             </Field>
 
-            <Field label="Date of Incident * (YYYY-MM-DD)">
-              <TextInput
-                style={styles.input}
-                value={incidentFormik.values.incidentDate}
-                onChangeText={incidentFormik.handleChange("incidentDate")}
-                placeholder="2025-01-31"
-              />
-              {err("incidentDate")}
-            </Field>
+         {/* Date of Incident */}
+<Field label="Date of Incident * (YYYY-MM-DD)">
+  <TouchableOpacity
+    activeOpacity={0.8}
+    onPress={() => setShowIncidentDatePicker(true)}
+  >
+    <TextInput
+      style={styles.input}
+      value={incidentFormik.values.incidentDate}
+      placeholder="YYYY-MM-DD"
+      editable={false}
+      pointerEvents="none"
+    />
+  </TouchableOpacity>
 
-            <Field label="Time of Incident * (HH:MM, 24h)">
-              <TextInput
-                style={styles.input}
-                value={incidentFormik.values.incidentTime}
-                onChangeText={incidentFormik.handleChange("incidentTime")}
-                placeholder="14:35"
-              />
-              {err("incidentTime")}
-            </Field>
+  {showIncidentDatePicker && (
+    <DateTimePicker
+      value={
+        incidentFormik.values.incidentDate
+          ? new Date(`${incidentFormik.values.incidentDate}T00:00:00`)
+          : new Date()
+      }
+      mode="date"
+      display={Platform.OS === "ios" ? "spinner" : "default"}
+      maximumDate={new Date()}
+      onChange={(event, selectedDate) => {
+        if (Platform.OS === "android") {
+          setShowIncidentDatePicker(false);
+        }
+
+        if (event.type === "set" && selectedDate) {
+          const formattedDate = [
+            selectedDate.getFullYear(),
+            String(selectedDate.getMonth() + 1).padStart(2, "0"),
+            String(selectedDate.getDate()).padStart(2, "0"),
+          ].join("-");
+
+          incidentFormik.setFieldValue("incidentDate", formattedDate);
+        }
+      }}
+    />
+  )}
+
+  {err("incidentDate")}
+</Field>
+
+{/* Time of Incident */}
+<Field label="Time of Incident * (HH:MM, 24h)">
+  <TouchableOpacity
+    activeOpacity={0.8}
+    onPress={() => setShowIncidentTimePicker(true)}
+  >
+    <TextInput
+      style={styles.input}
+      value={incidentFormik.values.incidentTime}
+      placeholder="HH:MM"
+      editable={false}
+      pointerEvents="none"
+    />
+  </TouchableOpacity>
+
+  {showIncidentTimePicker && (
+    <DateTimePicker
+      value={
+        incidentFormik.values.incidentTime
+          ? (() => {
+              const [hours, minutes] =
+                incidentFormik.values.incidentTime.split(":");
+              const date = new Date();
+              date.setHours(Number(hours), Number(minutes), 0, 0);
+              return date;
+            })()
+          : new Date()
+      }
+      mode="time"
+      is24Hour={true}
+      display={Platform.OS === "ios" ? "spinner" : "default"}
+      onChange={(event, selectedTime) => {
+        if (Platform.OS === "android") {
+          setShowIncidentTimePicker(false);
+        }
+
+        if (event.type === "set" && selectedTime) {
+          const formattedTime = [
+            String(selectedTime.getHours()).padStart(2, "0"),
+            String(selectedTime.getMinutes()).padStart(2, "0"),
+          ].join(":");
+
+          incidentFormik.setFieldValue("incidentTime", formattedTime);
+        }
+      }}
+    />
+  )}
+
+  {err("incidentTime")}
+</Field>
 
             <Field label="Latitude *">
               {pageLoading ? (
