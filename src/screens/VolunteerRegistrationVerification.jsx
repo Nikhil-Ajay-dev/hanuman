@@ -51,8 +51,9 @@ function DetailRow({ label, value }) {
 }
 
 function StatusPill({ status }) {
-  const part = status?.split("-")?.[1] || "UNKNOWN";
+  const part = status?.split("-")?.[1].trim() || "UNKNOWN";
   const isSuccess = part === "VALID VOLUNTEER";
+  console.log(isSuccess, part)
   return (
     <View
       style={[
@@ -212,7 +213,7 @@ function VolunteerRegistrationVerification({ navigation }) {
       <View style={styles.card}>
         <View style={styles.cardTop}>
           <Image
-            source={{ uri: IMG_DOWNLOAD_URL + item.volunteer_photo }}
+            source={{ uri: item.volunteer_photo }}
             style={styles.thumb}
           />
           <View style={{ flex: 1, marginLeft: 12 }}>
@@ -225,7 +226,7 @@ function VolunteerRegistrationVerification({ navigation }) {
             <Text style={styles.meta}>Aadhaar: {item.aadhaar}</Text>
           </View>
         </View>
-
+{/* {console.log(item.volunteer_photo)} */}
         <View style={styles.cardActions}>
           {isPending ? (
             <TouchableOpacity
@@ -246,7 +247,7 @@ function VolunteerRegistrationVerification({ navigation }) {
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       {/* Header */}
-      <View style={styles.header}>
+      {/* <View style={styles.header}>
         <TouchableOpacity
           style={styles.backBtn}
           onPress={() => navigation?.goBack?.()}
@@ -255,7 +256,7 @@ function VolunteerRegistrationVerification({ navigation }) {
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Beat Officer Verification</Text>
         <View style={{ width: 32 }} />
-      </View>
+      </View> */}
 
       {/* Context ribbon */}
       {/* <View style={styles.ribbon}>

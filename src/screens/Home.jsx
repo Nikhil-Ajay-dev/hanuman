@@ -365,37 +365,33 @@ function Home() {
               <View style={styles.dividerLine} />
             </View>
 
-            <TouchableOpacity
-              style={styles.navBtn}
-              activeOpacity={0.85}
-              onPress={() => navigation.navigate("VolunteerRegistration")}
-            >
-              <View style={[styles.navIcon, { backgroundColor: GREEN.deep }]}>
-                <Ionicons name="person-add-outline" size={20} color="#fff" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.navTitle}>Volunteer Registration</Text>
-                <Text style={styles.navSub}>
-                  Register new VAJRAA volunteers
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color={GREEN.deep} />
-            </TouchableOpacity>
+            <View style={styles.navRow}>
+  <TouchableOpacity
+    style={styles.navBtn}
+    activeOpacity={0.85}
+    onPress={() => navigation.navigate("VolunteerRegistration")}
+  >
+  
 
-            <TouchableOpacity
-              style={[styles.navBtn, { marginTop: 10 }]}
-              activeOpacity={0.85}
-              onPress={() => navigation.navigate("IncidentReporting")}
-            >
-              <View style={[styles.navIcon, { backgroundColor: GREEN.leaf }]}>
-                <Ionicons name="warning-outline" size={20} color="#fff" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.navTitle}>Incident Reporting</Text>
-                <Text style={styles.navSub}>View & report field incidents</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color={GREEN.leaf} />
-            </TouchableOpacity>
+    <View style={{ flex: 1 }}>
+      <Text style={styles.navTitle}>Volunteer Registration</Text>
+    </View>
+
+  </TouchableOpacity>
+
+  <TouchableOpacity
+    style={styles.navBtn}
+    activeOpacity={0.85}
+    onPress={() => navigation.navigate("IncidentReporting")}
+  >
+  
+
+    <View style={{ flex: 1 }}>
+      <Text style={styles.navTitle}>Incident Reporting</Text>
+    </View>
+
+  </TouchableOpacity>
+</View>
 
             {/* ---------- Helpline ---------- */}
             <TouchableOpacity
@@ -615,4 +611,45 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: "hidden",
   },
+navIcon: {
+  width: 42,
+  height: 42,
+  borderRadius: 12,
+  alignItems: "center",
+  justifyContent: "center",
+},
+
+
+
+navSub: {
+  fontSize: 10,
+  color: GREEN.muted,
+  marginTop: 4,
+},
+
+navRow: {
+  flexDirection: "row",
+  gap: 10,
+  alignItems: "stretch",
+},
+
+navBtn: {
+  flex: 1,
+  backgroundColor: "#fff",
+  borderRadius: 10,
+  paddingVertical: 12,
+  paddingHorizontal: 10,
+  minHeight: 55,
+  justifyContent: "center",
+  alignItems: "center",
+  borderWidth: 1,
+  borderColor: GREEN.border,
+},
+
+navTitle: {
+  fontSize: 12,
+  fontWeight: "800",
+  color: GREEN.text,
+  textAlign: "center",
+},
 });

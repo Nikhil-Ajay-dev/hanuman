@@ -30,8 +30,13 @@ import {
 } from "../utils/utils";
 import ImageBucketRN from "../utils/ImageBucketRN";
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { GetMandalsNew, GetVillagesNew, new_dist } from "../utils/CommonFunctions";
+import {
+  GetMandalsNew,
+  GetVillagesNew,
+  new_dist,
+} from "../utils/CommonFunctions";
 import { Picker } from "@react-native-picker/picker";
+import { globalStyes } from "./GlobalStyles";
 
 /* ---------- Theme ---------- */
 const GREEN = {
@@ -117,8 +122,8 @@ const IncidentReporting = ({ navigation }) => {
   const [INCIDENTS, setIncidents] = useState([]);
   const [pageLoading, setPageLoading] = useState(true);
   const [status, setStatus] = useState(false);
-const [showIncidentDatePicker, setShowIncidentDatePicker] = useState(false);
-const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
+  const [showIncidentDatePicker, setShowIncidentDatePicker] = useState(false);
+  const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [otpValues, setOtpValues] = useState(["", "", "", "", "", ""]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -129,7 +134,7 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
   const [openPicker, setOpenPicker] = useState(null);
 
   const otpInputRefs = useRef([]);
- const [mandals, setMandals] = useState([]);
+  const [mandals, setMandals] = useState([]);
   const [villages, setVillages] = useState([]);
   /* ---------- Validation ---------- */
   const validationSchema = Yup.object().shape({
@@ -155,10 +160,9 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
       "Please enter other incident location",
       function (value) {
         const { incidentLocationId } = this.parent;
-        if (incidentLocationId === "14")
-          return value && value.trim() !== "";
+        if (incidentLocationId === "14") return value && value.trim() !== "";
         return true;
-      }
+      },
     ),
     incidentPhotos: Yup.array()
       .of(Yup.string().required("Photo is required"))
@@ -195,11 +199,11 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
       const now = new Date();
       incidentFormik.setFieldValue(
         "incidentDate",
-        now.toISOString().split("T")[0]
+        now.toISOString().split("T")[0],
       );
       incidentFormik.setFieldValue(
         "incidentTime",
-        now.toTimeString().slice(0, 5)
+        now.toTimeString().slice(0, 5),
       );
 
       try {
@@ -225,12 +229,7 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
   /* ---------- APIs ---------- */
   const getAnimals = async () => {
     try {
-      const response = await commonAPICall(
-        GETANIMALS,
-        {},
-        "get",
-        dispatch
-      );
+      const response = await commonAPICall(GETANIMALS, {}, "get", dispatch);
       if (response.status === 200) {
         setAnimals(response.data.Animal_Master || []);
       }
@@ -289,7 +288,7 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
         VOLUNTEERMOBILEOTP + mobileNo,
         {},
         "post",
-        dispatch
+        dispatch,
       );
       if (response.status === 200) {
         setStatus(true);
@@ -343,7 +342,7 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
           otp,
         },
         "POST",
-        dispatch
+        dispatch,
       );
 
       if (response.status === 200) {
@@ -370,53 +369,58 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
   /* ---------- Field error renderer ---------- */
   const err = (name) =>
     incidentFormik.touched[name] && incidentFormik.errors[name] ? (
-      <Text style={styles.errorText}>{String(incidentFormik.errors[name])}</Text>
+      <Text style={styles.errorText}>
+        {String(incidentFormik.errors[name])}
+      </Text>
     ) : null;
 
   /* ---------- Selected label helpers ---------- */
   const selectedAnimalLabel = () => {
     const a = ANIMALS.find(
-      (x) => String(x.animal_id) === incidentFormik.values.animalId
+      (x) => String(x.animal_id) === incidentFormik.values.animalId,
     );
     return a ? a.animal_name : "Select Animal";
   };
   const selectedIncidentLabel = () => {
     const i = INCIDENTS.find(
-      (x) => String(x.incident_type_id) === incidentFormik.values.incidentTypeId
+      (x) =>
+        String(x.incident_type_id) === incidentFormik.values.incidentTypeId,
     );
     return i ? i.incident_type : "Select Type";
   };
   const selectedLocationLabel = () => {
     const o = LOCATION_TYPES.find(
-      (x) => x.value === incidentFormik.values.incidentLocationId
+      (x) => x.value === incidentFormik.values.incidentLocationId,
     );
     return o ? o.label : "-- Select Location Type --";
   };
   const selectedSeverityLabel = () => {
     const s = SEVERITY_OPTIONS.find(
-      (x) => x.value === incidentFormik.values.severityOfUrgency
+      (x) => x.value === incidentFormik.values.severityOfUrgency,
     );
     return s ? s.label : "Select Severity";
   };
 
-
-
-    const onDistrictChange = (value) => {
-      incidentFormik.setFieldValue("district", value);
-      incidentFormik.setFieldValue("mandal", "");
-      incidentFormik.setFieldValue("village", "");
-      setMandals([]);
-      setVillages([]);
-      if (value) GetMandalsNew(value, setMandals, dispatch);
-    };
-    const onMandalChange = (value) => {
-      incidentFormik.setFieldValue("mandal", value);
-      incidentFormik.setFieldValue("village", "");
-      setVillages([]);
-      if (value) GetVillagesNew(incidentFormik.values.district,value, setVillages, dispatch);
-    };
-
-
+  const onDistrictChange = (value) => {
+    incidentFormik.setFieldValue("district", value);
+    incidentFormik.setFieldValue("mandal", "");
+    incidentFormik.setFieldValue("village", "");
+    setMandals([]);
+    setVillages([]);
+    if (value) GetMandalsNew(value, setMandals, dispatch);
+  };
+  const onMandalChange = (value) => {
+    incidentFormik.setFieldValue("mandal", value);
+    incidentFormik.setFieldValue("village", "");
+    setVillages([]);
+    if (value)
+      GetVillagesNew(
+        incidentFormik.values.district,
+        value,
+        setVillages,
+        dispatch,
+      );
+  };
 
   /* ==========================================================
      RENDER
@@ -475,7 +479,7 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
                 onChangeText={(t) =>
                   incidentFormik.setFieldValue(
                     "animalCount",
-                    t.replace(/\D/g, "").slice(0, 5)
+                    t.replace(/\D/g, "").slice(0, 5),
                   )
                 }
                 keyboardType="numeric"
@@ -498,7 +502,7 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
                   style={styles.input}
                   value={incidentFormik.values.otherIncidentLocation}
                   onChangeText={incidentFormik.handleChange(
-                    "otherIncidentLocation"
+                    "otherIncidentLocation",
                   )}
                 />
                 {err("otherIncidentLocation")}
@@ -512,7 +516,7 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
                   if (!incidentFormik.values.animalId) {
                     Alert.alert(
                       "Select Animal first",
-                      "Please choose an animal before selecting incident type."
+                      "Please choose an animal before selecting incident type.",
                     );
                     return;
                   }
@@ -522,102 +526,110 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
               {err("incidentTypeId")}
             </Field>
 
-         {/* Date of Incident */}
-<Field label="Date of Incident * (YYYY-MM-DD)">
-  <TouchableOpacity
-    activeOpacity={0.8}
-    onPress={() => setShowIncidentDatePicker(true)}
-  >
-    <TextInput
-      style={styles.input}
-      value={incidentFormik.values.incidentDate}
-      placeholder="YYYY-MM-DD"
-      editable={false}
-      pointerEvents="none"
-    />
-  </TouchableOpacity>
+            {/* Date of Incident */}
+            <Field label="Date of Incident * (YYYY-MM-DD)">
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => setShowIncidentDatePicker(true)}
+              >
+                <TextInput
+                  style={styles.input}
+                  value={incidentFormik.values.incidentDate}
+                  placeholder="YYYY-MM-DD"
+                  editable={false}
+                  pointerEvents="none"
+                />
+              </TouchableOpacity>
 
-  {showIncidentDatePicker && (
-    <DateTimePicker
-      value={
-        incidentFormik.values.incidentDate
-          ? new Date(`${incidentFormik.values.incidentDate}T00:00:00`)
-          : new Date()
-      }
-      mode="date"
-      display={Platform.OS === "ios" ? "spinner" : "default"}
-      maximumDate={new Date()}
-      onChange={(event, selectedDate) => {
-        if (Platform.OS === "android") {
-          setShowIncidentDatePicker(false);
-        }
+              {showIncidentDatePicker && (
+                <DateTimePicker
+                  value={
+                    incidentFormik.values.incidentDate
+                      ? new Date(
+                          `${incidentFormik.values.incidentDate}T00:00:00`,
+                        )
+                      : new Date()
+                  }
+                  mode="date"
+                  display={Platform.OS === "ios" ? "spinner" : "default"}
+                  maximumDate={new Date()}
+                  onChange={(event, selectedDate) => {
+                    if (Platform.OS === "android") {
+                      setShowIncidentDatePicker(false);
+                    }
 
-        if (event.type === "set" && selectedDate) {
-          const formattedDate = [
-            selectedDate.getFullYear(),
-            String(selectedDate.getMonth() + 1).padStart(2, "0"),
-            String(selectedDate.getDate()).padStart(2, "0"),
-          ].join("-");
+                    if (event.type === "set" && selectedDate) {
+                      const formattedDate = [
+                        selectedDate.getFullYear(),
+                        String(selectedDate.getMonth() + 1).padStart(2, "0"),
+                        String(selectedDate.getDate()).padStart(2, "0"),
+                      ].join("-");
 
-          incidentFormik.setFieldValue("incidentDate", formattedDate);
-        }
-      }}
-    />
-  )}
+                      incidentFormik.setFieldValue(
+                        "incidentDate",
+                        formattedDate,
+                      );
+                    }
+                  }}
+                />
+              )}
 
-  {err("incidentDate")}
-</Field>
+              {err("incidentDate")}
+            </Field>
 
-{/* Time of Incident */}
-<Field label="Time of Incident * (HH:MM, 24h)">
-  <TouchableOpacity
-    activeOpacity={0.8}
-    onPress={() => setShowIncidentTimePicker(true)}
-  >
-    <TextInput
-      style={styles.input}
-      value={incidentFormik.values.incidentTime}
-      placeholder="HH:MM"
-      editable={false}
-      pointerEvents="none"
-    />
-  </TouchableOpacity>
+            {/* Time of Incident */}
+            <Field label="Time of Incident * (HH:MM, 24h)">
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => setShowIncidentTimePicker(true)}
+              >
+                <TextInput
+                  style={styles.input}
+                  value={incidentFormik.values.incidentTime}
+                  placeholder="HH:MM"
+                  editable={false}
+                  pointerEvents="none"
+                />
+              </TouchableOpacity>
 
-  {showIncidentTimePicker && (
-    <DateTimePicker
-      value={
-        incidentFormik.values.incidentTime
-          ? (() => {
-              const [hours, minutes] =
-                incidentFormik.values.incidentTime.split(":");
-              const date = new Date();
-              date.setHours(Number(hours), Number(minutes), 0, 0);
-              return date;
-            })()
-          : new Date()
-      }
-      mode="time"
-      is24Hour={true}
-      display={Platform.OS === "ios" ? "spinner" : "default"}
-      onChange={(event, selectedTime) => {
-        if (Platform.OS === "android") {
-          setShowIncidentTimePicker(false);
-        }
+              {showIncidentTimePicker && (
+                <DateTimePicker
+                  value={
+                    incidentFormik.values.incidentTime
+                      ? (() => {
+                          const [hours, minutes] =
+                            incidentFormik.values.incidentTime.split(":");
+                          const date = new Date();
+                          date.setHours(Number(hours), Number(minutes), 0, 0);
+                          return date;
+                        })()
+                      : new Date()
+                  }
+                  mode="time"
+                  is24Hour={true}
+                  display={Platform.OS === "ios" ? "spinner" : "default"}
+                  onChange={(event, selectedTime) => {
+                    if (Platform.OS === "android") {
+                      setShowIncidentTimePicker(false);
+                    }
 
-        if (event.type === "set" && selectedTime) {
-          const formattedTime = [
-            String(selectedTime.getHours()).padStart(2, "0"),
-            String(selectedTime.getMinutes()).padStart(2, "0"),
-          ].join(":");
+                    if (event.type === "set" && selectedTime) {
+                      const formattedTime = [
+                        String(selectedTime.getHours()).padStart(2, "0"),
+                        String(selectedTime.getMinutes()).padStart(2, "0"),
+                      ].join(":");
 
-          incidentFormik.setFieldValue("incidentTime", formattedTime);
-        }
-      }}
-    />
-  )}
+                      incidentFormik.setFieldValue(
+                        "incidentTime",
+                        formattedTime,
+                      );
+                    }
+                  }}
+                />
+              )}
 
-  {err("incidentTime")}
-</Field>
+              {err("incidentTime")}
+            </Field>
 
             <Field label="Latitude *">
               {pageLoading ? (
@@ -673,18 +685,14 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
                           ImageBucketRN(
                             incidentFormik,
                             "APFD/CAMPA/incident-photos/", // same path as web
-                            `incidentPhotos[${index}]`,    // same field name
-                            20971520,                      // 20 MB
-                            "all",                         // camera / gallery / files
-                            dispatch                       // required by util
+                            `incidentPhotos[${index}]`, // same field name
+                            20971520, // 20 MB
+                            "all", // camera / gallery / files
+                            dispatch, // required by util
                           )
                         }
                       >
-                        <Ionicons
-                          name="image-outline"
-                          size={18}
-                          color="#fff"
-                        />
+                        <Ionicons name="image-outline" size={18} color="#fff" />
                         <Text style={styles.photoBtnText}>
                           {image
                             ? `Change Photo ${index + 1}`
@@ -731,59 +739,68 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
             {/* ---------- Section: Address ---------- */}
             <SectionHeader icon="location-outline" title="Address Details" />
 
+            {/* ---------- Section: Address ---------- */}
+            <SectionHeader icon="location-outline" title="Address Details" />
+
             <Field label="District *">
-              <View style={styles.pickerWrap}>
+              <View style={globalStyes.selectBox}>
                 <Picker
                   selectedValue={incidentFormik.values.district}
                   onValueChange={onDistrictChange}
+                  style={globalStyes.pickerText}
                 >
                   <Picker.Item label="Select District" value="" />
                   {new_dist.map((dist) => (
-  <Picker.Item
-    key={dist.dist_code}
-    label={dist.dist_name}
-    value={dist.dist_code}
-  />
-))}
+                    <Picker.Item
+                      key={dist.dist_code}
+                      label={dist.dist_name}
+                      value={String(dist.dist_code)}
+                    />
+                  ))}
                 </Picker>
               </View>
               {err("district")}
             </Field>
+
             <Field label="Mandal *">
-              <View style={styles.pickerWrap}>
+              <View style={globalStyes.selectBox}>
                 <Picker
                   selectedValue={incidentFormik.values.mandal}
                   onValueChange={onMandalChange}
+                  style={globalStyes.pickerText}
                   enabled={mandals.length > 0}
                 >
                   <Picker.Item label="Select Mandal" value="" />
                   {mandals.map((m, i) => (
-                      <Picker.Item
-                        key={`${m.mandal_code}-${i}`}
-                        label={m.mandal_name}
-                        value={m.mandal_code}
-                      />
-                    )
-                  )}
+                    <Picker.Item
+                      key={`${m.mandal_code}-${i}`}
+                      label={m.mandal_name}
+                      value={String(m.mandal_code)}
+                    />
+                  ))}
                 </Picker>
               </View>
               {err("mandal")}
             </Field>
+
             <Field label="Village *">
-              <View style={styles.pickerWrap}>
+              <View style={globalStyes.selectBox}>
                 <Picker
                   selectedValue={incidentFormik.values.village}
-                  onValueChange={(v) => incidentFormik.setFieldValue("village", v)}
+                  onValueChange={(value) =>
+                    incidentFormik.setFieldValue("village", value)
+                  }
+                  style={globalStyes.pickerText}
                   enabled={villages.length > 0}
                 >
                   <Picker.Item label="Select Village" value="" />
                   {villages.map((v, i) => (
-                      <Picker.Item
-                        key={`${v.village_code}-${i}`}
-                        label={v.village_name}
-                        value={v.village_code}
-                      />
-                    ))}
+                    <Picker.Item
+                      key={`${v.village_code}-${i}`}
+                      label={v.village_name}
+                      value={String(v.village_code)}
+                    />
+                  ))}
                 </Picker>
               </View>
               {err("village")}
@@ -800,15 +817,12 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
 
             <Field label="Mobile No *">
               <TextInput
-                style={[
-                  styles.input,
-                  status && { backgroundColor: "#EEF2F7" },
-                ]}
+                style={[styles.input, status && { backgroundColor: "#EEF2F7" }]}
                 value={incidentFormik.values.mobileNo}
                 onChangeText={(t) =>
                   incidentFormik.setFieldValue(
                     "mobileNo",
-                    t.replace(/\D/g, "").slice(0, 10)
+                    t.replace(/\D/g, "").slice(0, 10),
                   )
                 }
                 keyboardType="numeric"
@@ -870,10 +884,10 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
                 {openPicker === "animal"
                   ? "Select Animal"
                   : openPicker === "type"
-                  ? "Select Incident Type"
-                  : openPicker === "location"
-                  ? "Select Location Type"
-                  : "Select Severity"}
+                    ? "Select Incident Type"
+                    : openPicker === "location"
+                      ? "Select Location Type"
+                      : "Select Severity"}
               </Text>
               <TouchableOpacity onPress={() => setOpenPicker(null)}>
                 <Ionicons name="close" size={22} color={GREEN.text} />
@@ -886,30 +900,27 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
                     label: a.animal_name,
                   }))
                 : openPicker === "type"
-                ? INCIDENTS.map((i) => ({
-                    value: String(i.incident_type_id),
-                    label: i.incident_type,
-                  }))
-                : openPicker === "location"
-                ? LOCATION_TYPES
-                : SEVERITY_OPTIONS
+                  ? INCIDENTS.map((i) => ({
+                      value: String(i.incident_type_id),
+                      label: i.incident_type,
+                    }))
+                  : openPicker === "location"
+                    ? LOCATION_TYPES
+                    : SEVERITY_OPTIONS
               ).map((opt) => {
                 const current =
                   openPicker === "animal"
                     ? incidentFormik.values.animalId
                     : openPicker === "type"
-                    ? incidentFormik.values.incidentTypeId
-                    : openPicker === "location"
-                    ? incidentFormik.values.incidentLocationId
-                    : incidentFormik.values.severityOfUrgency;
+                      ? incidentFormik.values.incidentTypeId
+                      : openPicker === "location"
+                        ? incidentFormik.values.incidentLocationId
+                        : incidentFormik.values.severityOfUrgency;
                 const active = current === opt.value;
                 return (
                   <TouchableOpacity
                     key={opt.value}
-                    style={[
-                      styles.pickerRow,
-                      active && styles.pickerRowActive,
-                    ]}
+                    style={[styles.pickerRow, active && styles.pickerRowActive]}
                     onPress={() => {
                       if (openPicker === "animal") {
                         incidentFormik.setFieldValue("animalId", opt.value);
@@ -919,17 +930,17 @@ const [showIncidentTimePicker, setShowIncidentTimePicker] = useState(false);
                       } else if (openPicker === "type") {
                         incidentFormik.setFieldValue(
                           "incidentTypeId",
-                          opt.value
+                          opt.value,
                         );
                       } else if (openPicker === "location") {
                         incidentFormik.setFieldValue(
                           "incidentLocationId",
-                          opt.value
+                          opt.value,
                         );
                       } else {
                         incidentFormik.setFieldValue(
                           "severityOfUrgency",
-                          opt.value
+                          opt.value,
                         );
                       }
                       setOpenPicker(null);
@@ -1354,7 +1365,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   modalSecondaryBtnText: { color: GREEN.text, fontWeight: "800", fontSize: 13 },
-    pickerWrap: {
+  pickerWrap: {
     borderWidth: 1.5,
     borderColor: GREEN.border,
     borderRadius: 10,

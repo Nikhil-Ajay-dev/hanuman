@@ -36,6 +36,7 @@ import {
 } from "../utils/CommonFunctions";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import ImageBucketRN from "../utils/ImageBucketRN";
+import { globalStyes } from "./GlobalStyles";
 /* ---------- Theme ---------- */
 const GREEN = {
   deep: "#1B5E20",
@@ -778,63 +779,67 @@ if(response.status === 200){
               title="Identity & Address Details"
             />
 
-            <Field label="District *">
-              <View style={styles.pickerWrap}>
-                <Picker
-                  selectedValue={formik.values.district}
-                  onValueChange={onDistrictChange}
-                >
-                  <Picker.Item label="Select District" value="" />
-                  {new_dist.map((dist) => (
-  <Picker.Item
-    key={dist.dist_code}
-    label={dist.dist_name}
-    value={dist.dist_code}
-  />
-))}
-                </Picker>
-              </View>
-              {err("district")}
-            </Field>
-            <Field label="Mandal *">
-              <View style={styles.pickerWrap}>
-                <Picker
-                  selectedValue={formik.values.mandal}
-                  onValueChange={onMandalChange}
-                  enabled={mandals.length > 0}
-                >
-                  <Picker.Item label="Select Mandal" value="" />
-                  {mandals.map((m, i) => (
-                      <Picker.Item
-                        key={`${m.mandal_code}-${i}`}
-                        label={m.mandal_name}
-                        value={m.mandal_code}
-                      />
-                    )
-                  )}
-                </Picker>
-              </View>
-              {err("mandal")}
-            </Field>
-            <Field label="Village *">
-              <View style={styles.pickerWrap}>
-                <Picker
-                  selectedValue={formik.values.village}
-                  onValueChange={(v) => formik.setFieldValue("village", v)}
-                  enabled={villages.length > 0}
-                >
-                  <Picker.Item label="Select Village" value="" />
-                  {villages.map((v, i) => (
-                      <Picker.Item
-                        key={`${v.village_code}-${i}`}
-                        label={v.village_name}
-                        value={v.village_code}
-                      />
-                    ))}
-                </Picker>
-              </View>
-              {err("village")}
-            </Field>
+         <Field label="District *">
+  <View style={globalStyes.selectBox}>
+    <Picker
+      selectedValue={formik.values.district}
+      onValueChange={onDistrictChange}
+      style={globalStyes.pickerText}
+    >
+      <Picker.Item label="Select District" value="" />
+      {new_dist.map((dist) => (
+        <Picker.Item
+          key={dist.dist_code}
+          label={dist.dist_name}
+          value={dist.dist_code}
+        />
+      ))}
+    </Picker>
+  </View>
+  {err("district")}
+</Field>
+
+<Field label="Mandal *">
+  <View style={globalStyes.selectBox}>
+    <Picker
+      selectedValue={formik.values.mandal}
+      onValueChange={onMandalChange}
+      style={globalStyes.pickerText}
+      enabled={mandals.length > 0}
+    >
+      <Picker.Item label="Select Mandal" value="" />
+      {mandals.map((m, i) => (
+        <Picker.Item
+          key={`${m.mandal_code}-${i}`}
+          label={m.mandal_name}
+          value={m.mandal_code}
+        />
+      ))}
+    </Picker>
+  </View>
+  {err("mandal")}
+</Field>
+
+<Field label="Village *">
+  <View style={globalStyes.selectBox}>
+    <Picker
+      selectedValue={formik.values.village}
+      onValueChange={(v) => formik.setFieldValue("village", v)}
+      style={globalStyes.pickerText}
+      enabled={villages.length > 0}
+    >
+      <Picker.Item label="Select Village" value="" />
+      {villages.map((v, i) => (
+        <Picker.Item
+          key={`${v.village_code}-${i}`}
+          label={v.village_name}
+          value={v.village_code}
+        />
+      ))}
+    </Picker>
+  </View>
+  {err("village")}
+</Field>
 
             <Field label="Survey / House No *">
               <TextInput
