@@ -612,8 +612,16 @@ const renderCategory = (item) => (
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
-      <View style={styles.header}>
-        <TouchableOpacity
+     <View
+  style={[
+    styles.header,
+    {
+      paddingVertical: activeCategory ? 0 : 6,
+    },
+  ]}
+>
+        {activeCategory && (
+          <TouchableOpacity
           style={styles.backBtn}
           onPress={() =>
             activeCategory ? goBackToCategories() : navigation?.goBack?.()
@@ -621,6 +629,8 @@ const renderCategory = (item) => (
         >
           <Ionicons name="chevron-back" size={22} color="#fff" />
         </TouchableOpacity>
+        )}
+        
 
         <Text style={styles.headerTitle} numberOfLines={1}>
           {activeCategory ? activeCategory.label : "Incidents Report"}
@@ -629,7 +639,7 @@ const renderCategory = (item) => (
         <View style={{ width: 32 }} />
       </View>
 
-      <View style={styles.ribbon}>
+      {/* <View style={styles.ribbon}>
         <Ionicons
           name="information-circle-outline"
           size={16}
@@ -637,7 +647,7 @@ const renderCategory = (item) => (
         />
 
         <Text style={styles.ribbonText}>{CONTEXT_HEADING}</Text>
-      </View>
+      </View> */}
 
       {!activeCategory && (
         <ScrollView
@@ -1152,7 +1162,7 @@ const renderCategory = (item) => (
                 <View key={i} style={{ width: SCREEN_W }}>
                   <Image
                     source={{
-                      uri: IMG_DOWNLOAD_URL + p,
+                      uri: p,
                     }}
                     style={{
                       width: SCREEN_W,
@@ -1176,11 +1186,10 @@ function PhotoThumb({ label, photos, onPress, emptyText = "No Photos" }) {
   return (
     <TouchableOpacity style={styles.photoThumbWrap} onPress={onPress}>
       <Text style={styles.photoLabel}>{label}</Text>
-
       {photos.length > 0 ? (
         <Image
           source={{
-            uri: IMG_DOWNLOAD_URL + photos[0],
+            uri: photos[0],
           }}
           style={styles.photoThumb}
         />
@@ -1212,7 +1221,7 @@ function PhotoStrip({ photos, onPress }) {
           <TouchableOpacity key={i} onPress={() => onPress(i)}>
             <Image
               source={{
-                uri: IMG_DOWNLOAD_URL + p,
+                uri: p,
               }}
               style={styles.stripPhoto}
             />
@@ -1236,7 +1245,7 @@ const styles = StyleSheet.create({
   header: {
     backgroundColor: GREEN.deep,
     paddingHorizontal: 12,
-    paddingVertical: 12,
+    // paddingVertical: activeCategory ? 0: 2,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",

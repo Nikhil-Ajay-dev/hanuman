@@ -72,7 +72,12 @@ const toOption = (item) => {
   }
   return {
     value: String(
-      item.id ?? item.value ?? item.mandalId ?? item.villageId ?? item.code ?? ""
+      item.id ??
+        item.value ??
+        item.mandalId ??
+        item.villageId ??
+        item.code ??
+        "",
     ),
     label: String(
       item.name ??
@@ -80,7 +85,7 @@ const toOption = (item) => {
         item.mandalName ??
         item.villageName ??
         item.id ??
-        ""
+        "",
     ),
   };
 };
@@ -106,7 +111,7 @@ function VolunteerRegistration({ navigation }) {
   const [validationErrors, setValidationErrors] = useState([]);
 
   const otpInputRefs = useRef([]);
-const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
   /* ---------- Static option lists ---------- */
   const fieldActivities = [
     { value: "1", label: "Crowd Control" },
@@ -140,7 +145,7 @@ const [showDatePicker, setShowDatePicker] = useState(false);
     aadhaar: Yup.string()
       .required("Required")
       .test("valid-aadhaar", "Enter a valid Aadhaar number", (a) =>
-        validateAadhaar(a)
+        validateAadhaar(a),
       ),
     district: Yup.string().required("Required"),
     mandal: Yup.string().required("Required"),
@@ -157,7 +162,7 @@ const [showDatePicker, setShowDatePicker] = useState(false);
           return !!value && ["true", "false"].includes(value);
         }
         return true;
-      }
+      },
     ),
 
     volunteerPhoto: Yup.string().required("Required"),
@@ -184,7 +189,7 @@ const [showDatePicker, setShowDatePicker] = useState(false);
           return Array.isArray(value) && value.length > 0;
         }
         return true;
-      }
+      },
     ),
 
     otherVolunteerInvolvement: Yup.string().when("volunteerInvolvement", {
@@ -234,7 +239,8 @@ const [showDatePicker, setShowDatePicker] = useState(false);
     formik.setFieldValue("mandal", value);
     formik.setFieldValue("village", "");
     setVillages([]);
-    if (value) GetVillagesNew(formik.values.district,value, setVillages, dispatch);
+    if (value)
+      GetVillagesNew(formik.values.district, value, setVillages, dispatch);
   };
 
   /* ---------- Validation + OTP flow ---------- */
@@ -243,9 +249,9 @@ const [showDatePicker, setShowDatePicker] = useState(false);
     formik.setTouched(
       Object.keys(formik.values).reduce(
         (acc, k) => ({ ...acc, [k]: true }),
-        {}
+        {},
       ),
-      false
+      false,
     );
 
     const errors = await formik.validateForm();
@@ -296,7 +302,10 @@ const [showDatePicker, setShowDatePicker] = useState(false);
       formik.values.fieldDuty &&
       formik.values.volunteerInvolvement.length === 0
     ) {
-      addIfMissing("Activity of Interest", "Please select at least one activity");
+      addIfMissing(
+        "Activity of Interest",
+        "Please select at least one activity",
+      );
     }
     if (
       formik.values.volunteerInvolvement.includes("12") &&
@@ -310,7 +319,7 @@ const [showDatePicker, setShowDatePicker] = useState(false);
     if (!formik.values.backgroundConsent) {
       addIfMissing(
         "Background Verification Consent",
-        "You must agree to background verification"
+        "You must agree to background verification",
       );
     }
     if (formik.values.priorExperience.length === 0) {
@@ -333,18 +342,18 @@ const [showDatePicker, setShowDatePicker] = useState(false);
       return;
     }
     const response = await commonAPICall(
-        VOLUNTEEROTP + mobile,
-        {},
-        "post",
-        dispatch
-      );
-if(response.status === 200){
-  setOtpValues(["", "", "", "", "", ""]);
-        setShowOtpModal(true);
-        setTimeout(() => {
-          if (otpInputRefs.current[0]) otpInputRefs.current[0].focus();
-        }, 150);
-}
+      VOLUNTEEROTP + mobile,
+      {},
+      "post",
+      dispatch,
+    );
+    if (response.status === 200) {
+      setOtpValues(["", "", "", "", "", ""]);
+      setShowOtpModal(true);
+      setTimeout(() => {
+        if (otpInputRefs.current[0]) otpInputRefs.current[0].focus();
+      }, 150);
+    }
   };
 
   /* ---------- OTP handlers ---------- */
@@ -372,7 +381,7 @@ if(response.status === 200){
         VOLUNTEEROTP + mobile,
         {},
         "post",
-        dispatch
+        dispatch,
       );
       if (response.status === 200) {
         setOtpValues(["", "", "", "", "", ""]);
@@ -404,7 +413,7 @@ if(response.status === 200){
         VOLUNTEEROTPVERIFY,
         otpPayload,
         "POST",
-        dispatch
+        dispatch,
       );
 
       if (
@@ -420,7 +429,7 @@ if(response.status === 200){
         CREATEVOLUNTEER,
         finalValues,
         "POST",
-        dispatch
+        dispatch,
       );
       if (registrationResponse?.status === 200) {
         formik.resetForm();
@@ -580,32 +589,15 @@ if(response.status === 200){
             <SectionHeader icon="person-outline" title="Volunteer Details" />
 
             <Field label="Aadhaar Number *">
-              <View style={{ position: "relative" }}>
-                <TextInput
-                  style={[styles.input, { color: "transparent" }]}
-                  value={formik.values.aadhaar}
-                  onChangeText={(t) => {
-                    const digits = t.replace(/\D/g, "");
-                    if (digits.length <= 12) {
-                      formik.setFieldValue("aadhaar", digits);
-                    }
-                  }}
-                  onBlur={formik.handleBlur("aadhaar")}
-                  maxLength={12}
-                  keyboardType="numeric"
-                  caretHidden
-                />
-                <View pointerEvents="none" style={styles.maskOverlay}>
-                  <Text style={styles.maskText}>
-                    {formik.values.aadhaar
-                      ? maskAadhaar(formik.values.aadhaar)
-                      : "Enter 12-digit Aadhaar"}
-                  </Text>
-                </View>
-              </View>
+              <TextInput
+                style={styles.input}
+                value={formik.values.aadhaar}
+                onChangeText={formik.handleChange("aadhaar")}
+                onBlur={formik.handleBlur("aadhaar")}
+                maxLength={12}
+              />
               {err("aadhaar")}
             </Field>
-
             <Field label="Volunteer Name *">
               <TextInput
                 style={styles.input}
@@ -645,51 +637,51 @@ if(response.status === 200){
               {err("gender")}
             </Field>
 
-          <Field label="Date of Birth (YYYY-MM-DD) *">
-  <TouchableOpacity
-    activeOpacity={0.8}
-    onPress={() => setShowDatePicker(true)}
-  >
-    <TextInput
-      style={styles.input}
-      value={formik.values.dateOfBirth}
-      placeholder="YYYY-MM-DD"
-      editable={false}
-      pointerEvents="none"
-    />
-  </TouchableOpacity>
+            <Field label="Date of Birth (YYYY-MM-DD) *">
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => setShowDatePicker(true)}
+              >
+                <TextInput
+                  style={styles.input}
+                  value={formik.values.dateOfBirth}
+                  placeholder="YYYY-MM-DD"
+                  editable={false}
+                  pointerEvents="none"
+                />
+              </TouchableOpacity>
 
-  {showDatePicker && (
-    <DateTimePicker
-      value={
-        formik.values.dateOfBirth
-          ? new Date(`${formik.values.dateOfBirth}T00:00:00`)
-          : new Date()
-      }
-      mode="date"
-      display={Platform.OS === "ios" ? "spinner" : "default"}
-      maximumDate={new Date()}
-      onChange={(event, selectedDate) => {
-        if (Platform.OS === "android") {
-          setShowDatePicker(false);
-        }
+              {showDatePicker && (
+                <DateTimePicker
+                  value={
+                    formik.values.dateOfBirth
+                      ? new Date(`${formik.values.dateOfBirth}T00:00:00`)
+                      : new Date()
+                  }
+                  mode="date"
+                  display={Platform.OS === "ios" ? "spinner" : "default"}
+                  maximumDate={new Date()}
+                  onChange={(event, selectedDate) => {
+                    if (Platform.OS === "android") {
+                      setShowDatePicker(false);
+                    }
 
-        if (event.type === "set" && selectedDate) {
-          const formattedDate = [
-            selectedDate.getFullYear(),
-            String(selectedDate.getMonth() + 1).padStart(2, "0"),
-            String(selectedDate.getDate()).padStart(2, "0"),
-          ].join("-");
+                    if (event.type === "set" && selectedDate) {
+                      const formattedDate = [
+                        selectedDate.getFullYear(),
+                        String(selectedDate.getMonth() + 1).padStart(2, "0"),
+                        String(selectedDate.getDate()).padStart(2, "0"),
+                      ].join("-");
 
-          formik.setFieldValue("dateOfBirth", formattedDate);
-          formik.setFieldTouched("dateOfBirth", true);
-        }
-      }}
-    />
-  )}
+                      formik.setFieldValue("dateOfBirth", formattedDate);
+                      formik.setFieldTouched("dateOfBirth", true);
+                    }
+                  }}
+                />
+              )}
 
-  {err("dateOfBirth")}
-</Field>
+              {err("dateOfBirth")}
+            </Field>
             {/* ---------- Section 2: Physical Fitness ---------- */}
             <SectionHeader
               icon="fitness-outline"
@@ -763,7 +755,7 @@ if(response.status === 200){
                       style={styles.input}
                       value={formik.values.otherVolunteerInvolvement}
                       onChangeText={formik.handleChange(
-                        "otherVolunteerInvolvement"
+                        "otherVolunteerInvolvement",
                       )}
                       maxLength={100}
                     />
@@ -779,67 +771,67 @@ if(response.status === 200){
               title="Identity & Address Details"
             />
 
-         <Field label="District *">
-  <View style={globalStyes.selectBox}>
-    <Picker
-      selectedValue={formik.values.district}
-      onValueChange={onDistrictChange}
-      style={globalStyes.pickerText}
-    >
-      <Picker.Item label="Select District" value="" />
-      {new_dist.map((dist) => (
-        <Picker.Item
-          key={dist.dist_code}
-          label={dist.dist_name}
-          value={dist.dist_code}
-        />
-      ))}
-    </Picker>
-  </View>
-  {err("district")}
-</Field>
+            <Field label="District *">
+              <View style={globalStyes.selectBox}>
+                <Picker
+                  selectedValue={formik.values.district}
+                  onValueChange={onDistrictChange}
+                  style={globalStyes.pickerText}
+                >
+                  <Picker.Item label="Select District" value="" />
+                  {new_dist.map((dist) => (
+                    <Picker.Item
+                      key={dist.dist_code}
+                      label={dist.dist_name}
+                      value={dist.dist_code}
+                    />
+                  ))}
+                </Picker>
+              </View>
+              {err("district")}
+            </Field>
 
-<Field label="Mandal *">
-  <View style={globalStyes.selectBox}>
-    <Picker
-      selectedValue={formik.values.mandal}
-      onValueChange={onMandalChange}
-      style={globalStyes.pickerText}
-      enabled={mandals.length > 0}
-    >
-      <Picker.Item label="Select Mandal" value="" />
-      {mandals.map((m, i) => (
-        <Picker.Item
-          key={`${m.mandal_code}-${i}`}
-          label={m.mandal_name}
-          value={m.mandal_code}
-        />
-      ))}
-    </Picker>
-  </View>
-  {err("mandal")}
-</Field>
+            <Field label="Mandal *">
+              <View style={globalStyes.selectBox}>
+                <Picker
+                  selectedValue={formik.values.mandal}
+                  onValueChange={onMandalChange}
+                  style={globalStyes.pickerText}
+                  enabled={mandals.length > 0}
+                >
+                  <Picker.Item label="Select Mandal" value="" />
+                  {mandals.map((m, i) => (
+                    <Picker.Item
+                      key={`${m.mandal_code}-${i}`}
+                      label={m.mandal_name}
+                      value={m.mandal_code}
+                    />
+                  ))}
+                </Picker>
+              </View>
+              {err("mandal")}
+            </Field>
 
-<Field label="Village *">
-  <View style={globalStyes.selectBox}>
-    <Picker
-      selectedValue={formik.values.village}
-      onValueChange={(v) => formik.setFieldValue("village", v)}
-      style={globalStyes.pickerText}
-      enabled={villages.length > 0}
-    >
-      <Picker.Item label="Select Village" value="" />
-      {villages.map((v, i) => (
-        <Picker.Item
-          key={`${v.village_code}-${i}`}
-          label={v.village_name}
-          value={v.village_code}
-        />
-      ))}
-    </Picker>
-  </View>
-  {err("village")}
-</Field>
+            <Field label="Village *">
+              <View style={globalStyes.selectBox}>
+                <Picker
+                  selectedValue={formik.values.village}
+                  onValueChange={(v) => formik.setFieldValue("village", v)}
+                  style={globalStyes.pickerText}
+                  enabled={villages.length > 0}
+                >
+                  <Picker.Item label="Select Village" value="" />
+                  {villages.map((v, i) => (
+                    <Picker.Item
+                      key={`${v.village_code}-${i}`}
+                      label={v.village_name}
+                      value={v.village_code}
+                    />
+                  ))}
+                </Picker>
+              </View>
+              {err("village")}
+            </Field>
 
             <Field label="Survey / House No *">
               <TextInput
@@ -898,7 +890,7 @@ if(response.status === 200){
                     onPress={() =>
                       handleExperience(
                         opt.value,
-                        !formik.values.priorExperience.includes(opt.value)
+                        !formik.values.priorExperience.includes(opt.value),
                       )
                     }
                   />
@@ -911,15 +903,15 @@ if(response.status === 200){
               <TouchableOpacity
                 style={styles.uploadBtn}
                 onPress={() =>
-                                          ImageBucketRN(
-                                            formik,
-                                            "APFD/CAMPA/registration-photos/", // same path as web
-                                            `volunteerPhoto`,    // same field name
-                                            20971520,                      // 20 MB
-                                            "all",                         // camera / gallery / files
-                                            dispatch                       // required by util
-                                          )
-                                        }
+                  ImageBucketRN(
+                    formik,
+                    "APFD/CAMPA/registration-photos/", // same path as web
+                    `volunteerPhoto`, // same field name
+                    20971520, // 20 MB
+                    "all", // camera / gallery / files
+                    dispatch, // required by util
+                  )
+                }
               >
                 <Ionicons name="image-outline" size={18} color="#fff" />
                 <Text style={styles.uploadBtnText}>
@@ -942,7 +934,7 @@ if(response.status === 200){
                 onPress={() =>
                   formik.setFieldValue(
                     "backgroundConsent",
-                    !formik.values.backgroundConsent
+                    !formik.values.backgroundConsent,
                   )
                 }
               >
@@ -1008,7 +1000,11 @@ if(response.status === 200){
             <ScrollView style={{ maxHeight: 380 }}>
               {validationErrors.map((e, i) => (
                 <View key={i} style={styles.validationRow}>
-                  <Ionicons name="close-circle" size={16} color={GREEN.danger} />
+                  <Ionicons
+                    name="close-circle"
+                    size={16}
+                    color={GREEN.danger}
+                  />
                   <Text style={styles.validationText}>
                     <Text style={{ fontWeight: "800" }}>{e.field}: </Text>
                     {e.message}

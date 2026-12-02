@@ -53,7 +53,6 @@ function DetailRow({ label, value }) {
 function StatusPill({ status }) {
   const part = status?.split("-")?.[1].trim() || "UNKNOWN";
   const isSuccess = part === "VALID VOLUNTEER";
-  console.log(isSuccess, part)
   return (
     <View
       style={[
@@ -247,16 +246,16 @@ function VolunteerRegistrationVerification({ navigation }) {
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       {/* Header */}
-      {/* <View style={styles.header}>
+      <View style={styles.header}>
         <TouchableOpacity
           style={styles.backBtn}
-          onPress={() => navigation?.goBack?.()}
+          // onPress={() => navigation?.goBack?.()}
         >
-          <Ionicons name="chevron-back" size={22} color="#fff" />
+          {/* <Ionicons name="chevron-back" size={22} color="#fff" /> */}
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Beat Officer Verification</Text>
         <View style={{ width: 32 }} />
-      </View> */}
+      </View>
 
       {/* Context ribbon */}
       {/* <View style={styles.ribbon}>
@@ -333,7 +332,7 @@ function VolunteerRegistrationVerification({ navigation }) {
                         <Image
                           source={{
                             uri:
-                              IMG_DOWNLOAD_URL +
+                              // IMG_DOWNLOAD_URL +
                               selectedVolunteer.volunteer_photo,
                           }}
                           style={styles.profilePhoto}
@@ -598,7 +597,7 @@ const styles = StyleSheet.create({
   header: {
     backgroundColor: GREEN.deep,
     paddingHorizontal: 12,
-    paddingVertical: 12,
+    paddingVertical: 6,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
