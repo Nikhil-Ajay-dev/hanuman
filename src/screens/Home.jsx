@@ -114,7 +114,6 @@ useEffect(() => {
         "post",
         dispatch
       );
-
       if (response.status === 200) {
         const payload = {
           isLoggedIn: true,

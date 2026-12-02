@@ -443,36 +443,35 @@ function VolunteerIncidentsReport({ navigation }) {
 
   /* ---------- Category Renderer ---------- */
 
-  const renderCategory = (item) => (
-    <TouchableOpacity
-      key={item.key}
-      activeOpacity={0.85}
-      onPress={() => openCategory(item)}
-      style={[styles.categoryCard, { borderColor: item.accent }]}
-    >
-      <View
-        style={[
-          styles.categoryIcon,
-          {
-            backgroundColor: item.soft,
-            borderColor: item.accent,
-          },
-        ]}
-      >
-        <Text style={{ fontSize: 26 }}>{item.icon}</Text>
-      </View>
+const renderCategory = (item) => (
+  <TouchableOpacity
+    key={item.key}
+    activeOpacity={0.85}
+    onPress={() => openCategory(item)}
+    style={[
+      styles.categoryCard,
+      { backgroundColor: item.soft, borderColor: item.accent + "55" },
+    ]}
+  >
+    <View style={[styles.categoryAccentBar, { backgroundColor: item.accent }]} />
 
-      <View style={{ flex: 1 }}>
-        <Text style={[styles.categoryTitle, { color: item.accent }]}>
-          {item.label}
-        </Text>
+    <View style={[styles.categoryIconWrap, { borderColor: item.accent + "40" }]}>
+      <Text style={{ fontSize: 30 }}>{item.icon}</Text>
+    </View>
 
-        <Text style={styles.categorySub}>{item.subtitle}</Text>
-      </View>
+    <Text style={[styles.categoryTitle, { color: item.accent }]} numberOfLines={1}>
+      {item.label}
+    </Text>
+    <Text style={styles.categorySub} numberOfLines={2}>
+      {item.subtitle}
+    </Text>
 
-      <Ionicons name="chevron-forward" size={20} color={item.accent} />
-    </TouchableOpacity>
-  );
+    <View style={[styles.categoryGo, { backgroundColor: item.accent }]}>
+      <Text style={styles.categoryGoText}>View</Text>
+      <Ionicons name="arrow-forward" size={12} color="#fff" />
+    </View>
+  </TouchableOpacity>
+);
 
   /* ---------- Incident Renderer ---------- */
 
@@ -648,7 +647,18 @@ function VolunteerIncidentsReport({ navigation }) {
         >
           <Text style={styles.sectionLabel}>Select a category</Text>
 
-          {CATEGORIES.map((cat) => renderCategory(cat))}
+      <View style={styles.categoryGrid}>
+  {Array.from({ length: Math.ceil(CATEGORIES.length / 2) }).map((_, r) => {
+    const pair = CATEGORIES.slice(r * 2, r * 2 + 2);
+    return (
+      <View key={r} style={styles.categoryRow}>
+        {pair.map((cat) => renderCategory(cat))}
+        {/* keeps a lone last card at half width */}
+        {pair.length === 1 && <View style={{ flex: 1 }} />}
+      </View>
+    );
+  })}
+</View>
 
           <View style={{ height: 30 }} />
         </ScrollView>
@@ -1299,44 +1309,44 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
 
-  categoryCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    borderWidth: 1.5,
-    padding: 14,
-    marginBottom: 12,
-    gap: 12,
-    shadowColor: GREEN.deep,
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    elevation: 2,
-  },
+  // categoryCard: {
+  //   flexDirection: "row",
+  //   alignItems: "center",
+  //   backgroundColor: "#fff",
+  //   borderRadius: 16,
+  //   borderWidth: 1.5,
+  //   padding: 14,
+  //   marginBottom: 12,
+  //   gap: 12,
+  //   shadowColor: GREEN.deep,
+  //   shadowOpacity: 0.06,
+  //   shadowRadius: 6,
+  //   shadowOffset: {
+  //     width: 0,
+  //     height: 2,
+  //   },
+  //   elevation: 2,
+  // },
 
-  categoryIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-  },
+  // categoryIcon: {
+  //   width: 48,
+  //   height: 48,
+  //   borderRadius: 14,
+  //   alignItems: "center",
+  //   justifyContent: "center",
+  //   borderWidth: 1,
+  // },
 
-  categoryTitle: {
-    fontSize: 15,
-    fontWeight: "800",
-  },
+  // categoryTitle: {
+  //   fontSize: 15,
+  //   fontWeight: "800",
+  // },
 
-  categorySub: {
-    fontSize: 11,
-    color: GREEN.muted,
-    marginTop: 2,
-  },
+  // categorySub: {
+  //   fontSize: 11,
+  //   color: GREEN.muted,
+  //   marginTop: 2,
+  // },
 
   incidentCard: {
     backgroundColor: "#fff",
@@ -1800,4 +1810,78 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     letterSpacing: 0.3,
   },
+
+categoryGrid: {
+  rowGap: 12,
+},
+
+categoryRow: {
+  flexDirection: "row",
+  gap: 12,
+},
+
+categoryCard: {
+  flex: 1, // replaces the fixed width, so 2 per row at any screen size
+  borderRadius: 18,
+  borderWidth: 1.5,
+  paddingHorizontal: 12,
+  paddingBottom: 12,
+  paddingTop: 20,
+  overflow: "hidden",
+  shadowColor: GREEN.deep,
+  shadowOpacity: 0.08,
+  shadowRadius: 8,
+  shadowOffset: { width: 0, height: 3 },
+  elevation: 3,
+},
+
+categoryAccentBar: {
+  position: "absolute",
+  top: 0,
+  left: 0,
+  right: 0,
+  height: 6,
+},
+
+categoryIconWrap: {
+  width: 56,
+  height: 56,
+  borderRadius: 28,
+  backgroundColor: "#fff",
+  borderWidth: 1.5,
+  alignItems: "center",
+  justifyContent: "center",
+  marginBottom: 10,
+},
+
+categoryTitle: {
+  fontSize: 14,
+  fontWeight: "800",
+},
+
+categorySub: {
+  fontSize: 11,
+  color: GREEN.muted,
+  marginTop: 3,
+  minHeight: 30, // keeps all tiles the same height
+},
+
+categoryGo: {
+  flexDirection: "row",
+  alignItems: "center",
+  alignSelf: "flex-start",
+  gap: 4,
+  paddingHorizontal: 10,
+  paddingVertical: 5,
+  borderRadius: 12,
+  marginTop: 10,
+},
+
+categoryGoText: {
+  color: "#fff",
+  fontSize: 11,
+  fontWeight: "800",
+},
+
+
 });
