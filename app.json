@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "hanuman",
+    "name": "H.A.N.U.M.A.N",
     "slug": "hanuman",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,7 +8,7 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.hanuman"
+      "bundleIdentifier": "forests.ap.hanuman"
     },
     "android": {
       "adaptiveIcon": {
@@ -17,7 +17,7 @@
         "backgroundImage": "./assets/logo.png",
         "monochromeImage": "./assets/logo.png"
       },
-      "package": "com.anonymous.hanuman"
+      "package": "forests.ap.hanuman"
     },
     "web": {
       "favicon": "./assets/logo.png"
