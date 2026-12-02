@@ -1,15 +1,26 @@
 import axios from "axios";
 import { Alert } from "react-native";
 import { store } from "../reducers/allReducers";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { hideLoader, hideMessage, showLoader, showMessage } from "../actions";
 import { Toast } from "react-native-sprinkle-toast";
 
-export const base_url = "https://swapi.dev.nidhi.apcfss.in/apsawmills";
+
+export const PROD_URL = "https://forests.ap.gov.in/apsawmills/"
+export const DEV_URL = "https://swapi.dev.nidhi.apcfss.in/apsawmills/"
+
+
 export const IMG_UPLOAD_URL =
   "https://swapi.dev.nidhi.apcfss.in/socialwelfaredms/user-defined-path/file-upload/";
 export const IMG_DOWNLOAD_URL =
   "https://swapi.dev.nidhi.apcfss.in/socialwelfaredms/user-defined-path/file-download/";
+
+
+ const state2= store.getState();
+
+  const status = state2.StatusReducer.status;
+
+const base_url = status ? DEV_URL : PROD_URL;
 
 const state = store.getState();
 const accessToken = state.LoginReducer.token;

@@ -6,12 +6,14 @@ import LoadingReducer from "./LoadingReducer";
 import messageReducer from "./UserMessagesReducer";
 import ModalReducer from "./ModalReucer";
 import LoginReducer from "./LoginReducer";
+import StatusReducer from "./StatusReducer";
 
 const rootReducer = combineReducers({
   LoadingReducer,
   messageReducer,
   ModalReducer,
   LoginReducer,
+  StatusReducer
 });
 
 const persistConfig = {

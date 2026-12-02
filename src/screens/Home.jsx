@@ -25,6 +25,7 @@ import {
 import { useDispatch } from "react-redux";
 import { login } from "../actions";
 import { useNavigation } from "@react-navigation/native";
+import axios from "axios";
 
 const GREEN = {
   deep: "#1B5E20",
@@ -46,6 +47,33 @@ function Home() {
   const [captchaImage, setCaptchaImage] = useState("");
   const [storedCaptchaId, setStoredCaptchaId] = useState("");
   const [captchaLoading, setCaptchaLoading] = useState(false);
+
+
+ const devprodstatus = async () => {
+  try {
+    const res = await axios.get(
+      "https://swapi.dev.nidhi.apcfss.in/apsawmills/api/open/getHarithaStatus"
+    );
+
+    if (res.status === 200) {
+      const hanuman = res.data.harithaStatus.find(
+        (item) => item.name === "Hanuman"
+      );
+
+      if (hanuman) {
+        dispatch({
+          type: hanuman.status ? "SHOW_DEV" : "SHOW_PROD",
+        });
+      }
+    }
+  } catch (error) {
+    console.error("Error fetching status:", error);
+  }
+};
+
+useEffect(() => {
+  devprodstatus();
+}, []);
 
   const dispatch = useDispatch();
 
