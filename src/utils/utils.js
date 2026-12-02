@@ -20,7 +20,7 @@ export const IMG_DOWNLOAD_URL =
 
   const status = state2.StatusReducer.status;
 
-const base_url = status ? DEV_URL : PROD_URL;
+const base_url = !status ? DEV_URL : PROD_URL;
 
 const state = store.getState();
 const accessToken = state.LoginReducer.token;
