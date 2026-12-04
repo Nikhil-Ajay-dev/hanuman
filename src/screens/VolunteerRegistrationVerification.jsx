@@ -38,6 +38,8 @@ const GREEN = {
   danger: "#C62828",
   warning: "#EF6C00",
   success: "#2E7D32",
+  mint: "#A5D6A7",
+  ink: "#0F3D14",
 };
 
 /* ---------- Small helpers ---------- */
@@ -225,7 +227,7 @@ function VolunteerRegistrationVerification({ navigation }) {
             <Text style={styles.meta}>Aadhaar: {item.aadhaar}</Text>
           </View>
         </View>
-{/* {console.log(item.volunteer_photo)} */}
+
         <View style={styles.cardActions}>
           {isPending ? (
             <TouchableOpacity
@@ -245,23 +247,25 @@ function VolunteerRegistrationVerification({ navigation }) {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backBtn}
-          // onPress={() => navigation?.goBack?.()}
-        >
-          {/* <Ionicons name="chevron-back" size={22} color="#fff" /> */}
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Beat Officer Verification</Text>
-        <View style={{ width: 32 }} />
-      </View>
+      {/* ---- NEW CARD-STYLE HEADER ---- */}
+      <View style={styles.headerWrap}>
+        <View style={styles.headerCard}>
+          <View style={styles.headerIconBadge}>
+            <Ionicons name="shield-checkmark" size={20} color="#fff" />
+          </View>
 
-      {/* Context ribbon */}
-      {/* <View style={styles.ribbon}>
-        <Ionicons name="information-circle-outline" size={16} color={GREEN.deep} />
-        <Text style={styles.ribbonText}>{CONTEXT_HEADING}</Text>
-      </View> */}
+          <View style={styles.headerTextWrap}>
+            <Text style={styles.headerTitle} numberOfLines={1}>
+              Beat Officer Verification
+            </Text>
+            <Text style={styles.headerSub} numberOfLines={1}>
+              {CONTEXT_HEADING}
+            </Text>
+          </View>
+
+          <View style={styles.headerDot} />
+        </View>
+      </View>
 
       {/* List */}
       {loading ? (
@@ -331,9 +335,7 @@ function VolunteerRegistrationVerification({ navigation }) {
                       <View style={styles.profileRow}>
                         <Image
                           source={{
-                            uri:
-                              // IMG_DOWNLOAD_URL +
-                              selectedVolunteer.volunteer_photo,
+                            uri: selectedVolunteer.volunteer_photo,
                           }}
                           style={styles.profilePhoto}
                         />
@@ -593,30 +595,61 @@ export default VolunteerRegistrationVerification;
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: GREEN.page },
 
-  /* Header */
-  header: {
-    backgroundColor: GREEN.deep,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderRadius: 16,
-  },
-  backBtn: { padding: 6 },
-  headerTitle: { color: "#fff", fontSize: 16, fontWeight: "800" },
-
-  ribbon: {
-    backgroundColor: GREEN.pale,
+  /* ========= NEW CARD HEADER ========= */
+  headerWrap: {
+    backgroundColor: GREEN.page,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingTop: 8,
+    paddingBottom: 10,
+  },
+  headerCard: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: GREEN.border,
+    backgroundColor: GREEN.deep,
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    shadowColor: GREEN.ink,
+    shadowOpacity: 0.22,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 6,
+    gap: 10,
   },
-  ribbonText: { color: GREEN.deep, fontSize: 12, fontWeight: "700", flex: 1 },
+  headerIconBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: GREEN.leaf,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.5,
+    borderColor: GREEN.mid,
+  },
+  headerTextWrap: {
+    flex: 1,
+    justifyContent: "center",
+  },
+  headerTitle: {
+    color: "#fff",
+    fontSize: 15,
+    fontWeight: "900",
+    letterSpacing: 0.4,
+  },
+  headerSub: {
+    color: GREEN.mint,
+    fontSize: 10,
+    fontWeight: "600",
+    marginTop: 1,
+    letterSpacing: 0.2,
+  },
+  headerDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: GREEN.mid,
+    marginRight: 4,
+  },
 
   /* List */
   listContent: { padding: 14 },

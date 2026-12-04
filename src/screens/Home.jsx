@@ -365,18 +365,19 @@ function Home() {
               <View style={styles.dividerLine} />
             </View>
 
-            <View style={styles.navRow}>
+           <View style={styles.navRow}>
   <TouchableOpacity
     style={styles.navBtn}
     activeOpacity={0.85}
     onPress={() => navigation.navigate("VolunteerRegistration")}
   >
-  
+    <Ionicons name="person-add-outline" size={26} color="#fff" />
 
     <View style={{ flex: 1 }}>
       <Text style={styles.navTitle}>Volunteer Registration</Text>
     </View>
 
+    {/* <Ionicons name="chevron-forward" size={18} color="#fff" /> */}
   </TouchableOpacity>
 
   <TouchableOpacity
@@ -384,12 +385,13 @@ function Home() {
     activeOpacity={0.85}
     onPress={() => navigation.navigate("IncidentReporting")}
   >
-  
+    <Ionicons name="alert-circle-outline" size={26} color="#fff" />
 
     <View style={{ flex: 1 }}>
       <Text style={styles.navTitle}>Incident Reporting</Text>
     </View>
 
+    {/* <Ionicons name="chevron-forward" size={18} color="#fff" /> */}
   </TouchableOpacity>
 </View>
 
@@ -537,7 +539,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#ffffff",
     borderRadius: 16,
     borderWidth: 1.5,
     borderColor: "#CBD5D1",
@@ -635,21 +637,22 @@ navRow: {
 
 navBtn: {
   flex: 1,
-  backgroundColor: "#fff",
+  backgroundColor: "#087B4A",
   borderRadius: 10,
-  paddingVertical: 12,
+  paddingVertical: 4,
   paddingHorizontal: 10,
-  minHeight: 55,
+  minHeight: 30,
   justifyContent: "center",
   alignItems: "center",
   borderWidth: 1,
   borderColor: GREEN.border,
+  color: "#fff",
 },
 
 navTitle: {
   fontSize: 12,
   fontWeight: "800",
-  color: GREEN.text,
+  color: "#FFFFFF",
   textAlign: "center",
 },
 });

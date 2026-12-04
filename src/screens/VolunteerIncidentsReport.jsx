@@ -32,22 +32,23 @@ import {
 } from "../utils/utils";
 import ImageBucketRN from "../utils/ImageBucketRN";
 
-/* ---------- Theme ---------- */
-
+/* ---------- Theme (green shades only — matches HomeScreen base) ---------- */
 const GREEN = {
-  deep: "#1B5E20",
-  leaf: "#2E7D32",
-  mid: "#43A047",
-  soft: "#E8F5E9",
-  pale: "#F1F8E9",
-  border: "#A5D6A7",
-  text: "#0F3D14",
-  muted: "#5B7A5E",
-  page: "#F4FAF5",
-  danger: "#C62828",
-  warning: "#EF6C00",
-  success: "#2E7D32",
-  blue: "#1565C0",
+  ink: "#052E16",
+  dark: "#0B2E17",
+  deep: "#14532D",
+  leaf: "#166534",
+  strong: "#15803D",
+  mid: "#22C55E",
+  light: "#4ADE80",
+  mint: "#86EFAC",
+  border: "#BBF7D0",
+  soft: "#DCFCE7",
+  pale: "#F0FDF4",
+  page: "#F3F8F4",
+  text: "#052E16",
+  muted: "#4B6355",
+  white: "#FFFFFF",
 };
 
 const CATEGORIES = [
@@ -57,8 +58,8 @@ const CATEGORIES = [
     label: "Gajapraja",
     icon: "🐘",
     subtitle: "Elephant related incidents",
-    accent: "#1B5E20",
-    soft: "#E8F5E9",
+    accent: GREEN.deep,
+    soft: GREEN.soft,
   },
   {
     id: 5,
@@ -66,8 +67,8 @@ const CATEGORIES = [
     label: "Monkey Menace",
     icon: "🐒",
     subtitle: "Monkey related incidents",
-    accent: "#EF6C00",
-    soft: "#FFF3E0",
+    accent: GREEN.strong,
+    soft: GREEN.soft,
   },
   {
     id: 6,
@@ -75,8 +76,8 @@ const CATEGORIES = [
     label: "Sarpa Mithra",
     icon: "🐍",
     subtitle: "Snake related incidents",
-    accent: "#2E7D32",
-    soft: "#E8F5E9",
+    accent: GREEN.leaf,
+    soft: GREEN.soft,
   },
   {
     id: 0,
@@ -84,18 +85,16 @@ const CATEGORIES = [
     label: "General Incidents",
     icon: "⚠️",
     subtitle: "Other wildlife incidents",
-    accent: "#C62828",
-    soft: "#FDECEA",
+    accent: GREEN.mid,
+    soft: GREEN.soft,
   },
 ];
 
 const { width: SCREEN_W } = Dimensions.get("window");
 
 /* ---------- Helpers ---------- */
-
 const parseJsonSafe = (str) => {
   if (!str) return [];
-
   try {
     return typeof str === "string" ? JSON.parse(str) : str;
   } catch {
@@ -105,7 +104,6 @@ const parseJsonSafe = (str) => {
 
 const formatDate = (dateString) => {
   if (!dateString) return "Not Available";
-
   try {
     return new Date(dateString).toLocaleString("en-IN", {
       day: "2-digit",
@@ -121,19 +119,18 @@ const formatDate = (dateString) => {
 
 /* ---------- Reusable UI Components ---------- */
 
-function StatusPill({ text, tone = "warning" }) {
+function StatusPill({ text, tone = "soft" }) {
   const map = {
-    warning: { bg: "#FFF3E0", fg: GREEN.warning },
-    success: { bg: GREEN.soft, fg: GREEN.success },
-    danger: { bg: "#FDECEA", fg: GREEN.danger },
-    info: { bg: "#E3F2FD", fg: GREEN.blue },
-    secondary: { bg: "#ECEFF1", fg: GREEN.muted },
+    solid: { bg: GREEN.deep, fg: "#fff", border: GREEN.deep },
+    mid: { bg: GREEN.strong, fg: "#fff", border: GREEN.strong },
+    soft: { bg: GREEN.soft, fg: GREEN.deep, border: GREEN.border },
+    outline: { bg: "#fff", fg: GREEN.leaf, border: GREEN.strong },
   };
-
-  const c = map[tone] || map.warning;
-
+  const c = map[tone] || map.soft;
   return (
-    <View style={[styles.pill, { backgroundColor: c.bg }]}>
+    <View
+      style={[styles.pill, { backgroundColor: c.bg, borderColor: c.border }]}
+    >
       <Text style={[styles.pillText, { color: c.fg }]}>{text}</Text>
     </View>
   );
@@ -141,25 +138,10 @@ function StatusPill({ text, tone = "warning" }) {
 
 function SeverityPill({ severity }) {
   const s = (severity || "").toLowerCase();
-
   const tone =
-    s === "high"
-      ? "danger"
-      : s === "low"
-        ? "success"
-        : s === "medium"
-          ? "warning"
-          : "secondary";
-
+    s === "high" ? "solid" : s === "medium" ? "mid" : s === "low" ? "soft" : "outline";
   const label =
-    s === "high"
-      ? "High"
-      : s === "low"
-        ? "Low"
-        : s === "medium"
-          ? "Medium"
-          : severity || "N/A";
-
+    s === "high" ? "High" : s === "low" ? "Low" : s === "medium" ? "Medium" : severity || "N/A";
   return <StatusPill text={label} tone={tone} />;
 }
 
@@ -180,7 +162,6 @@ function PillSelector({ options, value, onChange, error }) {
       <View style={styles.pillRow}>
         {options.map((opt) => {
           const active = value === opt.value;
-
           return (
             <TouchableOpacity
               key={opt.value}
@@ -200,7 +181,6 @@ function PillSelector({ options, value, onChange, error }) {
           );
         })}
       </View>
-
       {!!error && <Text style={styles.errorText}>{error}</Text>}
     </View>
   );
@@ -209,7 +189,6 @@ function PillSelector({ options, value, onChange, error }) {
 /* ==========================================================
    MAIN SCREEN
    ========================================================== */
-
 function VolunteerIncidentsReport({ navigation }) {
   const dispatch = useDispatch();
 
@@ -225,28 +204,17 @@ function VolunteerIncidentsReport({ navigation }) {
   const [detailIncident, setDetailIncident] = useState(null);
   const [photoViewer, setPhotoViewer] = useState(null);
 
-  /* ---------- Redux ---------- */
-
   const loginstate = useSelector(
     (s) => s.LoginReducer.userId || s.LoginReducer.uuid,
   );
 
-  /* ---------- API Endpoint ---------- */
-
   const endpoint = (id) => `${ANIMALINCIDENTREPORTS}${id}&userId=${loginstate}`;
 
-  /* ---------- Fetch Incidents ---------- */
-
   const getdetailsVoluntter = async (id, isRefresh = false) => {
-    if (isRefresh) {
-      setRefreshing(true);
-    } else {
-      setLoading(true);
-    }
-
+    if (isRefresh) setRefreshing(true);
+    else setLoading(true);
     try {
       const response = await commonAPICall(endpoint(id), {}, "get", dispatch);
-
       if (response?.status === 200) {
         const result =
           response.data?.Animal_Incident_Report ??
@@ -254,7 +222,6 @@ function VolunteerIncidentsReport({ navigation }) {
           response.data?.incidents ??
           response.data?.data ??
           [];
-
         setData(Array.isArray(result) ? result : []);
       } else {
         setData([]);
@@ -268,8 +235,6 @@ function VolunteerIncidentsReport({ navigation }) {
     }
   };
 
-  /* ---------- Resolution Types ---------- */
-
   const getResolutionTypes = async () => {
     try {
       const response = await commonAPICall(
@@ -278,7 +243,6 @@ function VolunteerIncidentsReport({ navigation }) {
         "get",
         dispatch,
       );
-
       if (response?.status === 200) {
         setResolutionTypes(response.data?.Resolution_Types || []);
       }
@@ -291,13 +255,9 @@ function VolunteerIncidentsReport({ navigation }) {
     getResolutionTypes();
   }, []);
 
-  /* ---------- Category Selection ---------- */
-
   const openCategory = (category) => {
     setActiveCategory(category);
     setData([]);
-
-    // Pass the selected category ID directly.
     getdetailsVoluntter(category.id);
   };
 
@@ -305,8 +265,6 @@ function VolunteerIncidentsReport({ navigation }) {
     setActiveCategory(null);
     setData([]);
   };
-
-  /* ---------- Validation ---------- */
 
   const validationSchema = Yup.object({
     resolutionPhotos: Yup.array()
@@ -317,36 +275,24 @@ function VolunteerIncidentsReport({ navigation }) {
         "At least one photo is required",
         (arr) => Array.isArray(arr) && arr.some((x) => (x || "").trim() !== ""),
       ),
-
     rrrtVanDeployed: Yup.string().required("Required"),
-
     acceptRemarks: Yup.string().required("Required"),
-
     resolutionType: Yup.string().required("Required"),
-
     othersResolvedType: Yup.string().test(
       "others-required",
       "Please enter Other Resolution Type",
       function (value) {
         const { resolutionType } = this.parent;
-
-        if (resolutionType === "10") {
-          return value && value.trim() !== "";
-        }
-
+        if (resolutionType === "10") return value && value.trim() !== "";
         return true;
       },
     ),
   });
 
-  /* ---------- Close Resolve Modal ---------- */
-
   const closeResolveModal = () => {
     setShowResolveModal(false);
     formik.resetForm();
   };
-
-  /* ---------- Submit Resolve ---------- */
 
   const submitVerification = async (values) => {
     const payload = {
@@ -357,7 +303,6 @@ function VolunteerIncidentsReport({ navigation }) {
       resolutionPhotos: values.resolutionPhotos,
       resolutionType: values.resolutionType,
     };
-
     try {
       const response = await commonAPICall(
         ACCEPTINCIDENT,
@@ -365,9 +310,7 @@ function VolunteerIncidentsReport({ navigation }) {
         "post",
         dispatch,
       );
-
       if (response?.status === 200) {
-        // Reload the currently selected category.
         getdetailsVoluntter(activeCategory.id);
         closeResolveModal();
       } else {
@@ -392,14 +335,9 @@ function VolunteerIncidentsReport({ navigation }) {
     onSubmit: submitVerification,
   });
 
-  /* ---------- Accept Incident ---------- */
-
   const AcceptIncident = (item) => {
     Alert.alert("Are you sure?", "Do you want to accept this incident?", [
-      {
-        text: "Cancel",
-        style: "cancel",
-      },
+      { text: "Cancel", style: "cancel" },
       {
         text: "Yes, Accept it!",
         onPress: async () => {
@@ -413,9 +351,7 @@ function VolunteerIncidentsReport({ navigation }) {
               "post",
               dispatch,
             );
-
             if (response?.status === 200) {
-              // Reload the currently selected category.
               getdetailsVoluntter(activeCategory.id);
             }
           } catch (error) {
@@ -426,249 +362,229 @@ function VolunteerIncidentsReport({ navigation }) {
     ]);
   };
 
-  /* ---------- Modal Handlers ---------- */
-
   const handleShowResolve = (item) => {
     setRow(item);
     setShowResolveModal(true);
   };
 
-  /* ---------- Photo Viewer ---------- */
-
   const openPhotoViewer = (list, index = 0) => {
     if (!list?.length) return;
-
     setPhotoViewer({ list, index });
   };
 
   /* ---------- Category Renderer ---------- */
-
-const renderCategory = (item) => (
-  <TouchableOpacity
-    key={item.key}
-    activeOpacity={0.85}
-    onPress={() => openCategory(item)}
-    style={[
-      styles.categoryCard,
-      { backgroundColor: item.soft, borderColor: item.accent + "55" },
-    ]}
-  >
-    <View style={[styles.categoryAccentBar, { backgroundColor: item.accent }]} />
-
-    <View style={[styles.categoryIconWrap, { borderColor: item.accent + "40" }]}>
-      <Text style={{ fontSize: 30 }}>{item.icon}</Text>
-    </View>
-
-    <Text style={[styles.categoryTitle, { color: item.accent }]} numberOfLines={1}>
-      {item.label}
-    </Text>
-    <Text style={styles.categorySub} numberOfLines={2}>
-      {item.subtitle}
-    </Text>
-
-    <View style={[styles.categoryGo, { backgroundColor: item.accent }]}>
-      <Text style={styles.categoryGoText}>View</Text>
-      <Ionicons name="arrow-forward" size={12} color="#fff" />
-    </View>
-  </TouchableOpacity>
-);
+  const renderCategory = (item) => (
+    <TouchableOpacity
+      key={item.key}
+      activeOpacity={0.85}
+      onPress={() => openCategory(item)}
+      style={[
+        styles.categoryCard,
+        { backgroundColor: item.soft, borderColor: item.accent + "55" },
+      ]}
+    >
+      <View style={[styles.categoryAccentBar, { backgroundColor: item.accent }]} />
+      <View style={styles.categoryIconWrap}>
+        <Text style={{ fontSize: 30 }}>{item.icon}</Text>
+      </View>
+      <Text
+        style={[styles.categoryTitle, { color: GREEN.deep }]}
+        numberOfLines={1}
+      >
+        {item.label}
+      </Text>
+      <Text style={styles.categorySub} numberOfLines={2}>
+        {item.subtitle}
+      </Text>
+      <View style={styles.categoryGo}>
+        <Text style={styles.categoryGoText}>View</Text>
+        <Ionicons name="arrow-forward" size={12} color={GREEN.deep} />
+      </View>
+    </TouchableOpacity>
+  );
 
   /* ---------- Incident Renderer ---------- */
-
   const renderIncident = (item, index) => {
     const reportPhotos = parseJsonSafe(item.reportphotos);
     const resolutionPhotos = parseJsonSafe(item.resolutionphotos);
-
     const isPendingAccept = !item.accepted;
     const needsResolve = item.accepted && !item.is_resolved;
     const isResolved = !!item.is_resolved;
 
     return (
-      <View
-        key={`${item.incident_ref_id}-${index}`}
-        style={styles.incidentCard}
-      >
-        <View style={styles.incidentHeader}>
-          <View style={{ flex: 1 }}>
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 6,
-              }}
-            >
-              <View style={styles.refPill}>
-                <Text style={styles.refPillText}>{item.incident_ref_id}</Text>
+      <View key={`${item.incident_ref_id}-${index}`} style={styles.incidentCard}>
+        <View style={styles.incidentAccent} />
+        <View style={styles.incidentInner}>
+          <View style={styles.incidentHeader}>
+            <View style={{ flex: 1 }}>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 6,
+                }}
+              >
+                <View style={styles.refPill}>
+                  <Text style={styles.refPillText}>{item.incident_ref_id}</Text>
+                </View>
+                <SeverityPill severity={item.severity_of_urgency} />
               </View>
-
-              <SeverityPill severity={item.severity_of_urgency} />
+              <Text style={styles.animalLine}>
+                {item.animal_name} · {item.incident_type}
+              </Text>
+              <Text style={styles.metaSmall}>
+                <Ionicons name="calendar-outline" size={11} />{" "}
+                {item.incident_date}{"  "}
+                <Ionicons name="time-outline" size={11} /> {item.incident_time}
+              </Text>
+              <Text style={styles.metaSmall}>
+                <Ionicons name="call-outline" size={11} /> {item.mobile_no}
+              </Text>
             </View>
-
-            <Text style={styles.animalLine}>
-              {item.animal_name} · {item.incident_type}
-            </Text>
-
-            <Text style={styles.metaSmall}>
-              <Ionicons name="calendar-outline" size={11} />{" "}
-              {item.incident_date}
-              {"  "}
-              <Ionicons name="time-outline" size={11} /> {item.incident_time}
-            </Text>
-
-            <Text style={styles.metaSmall}>
-              <Ionicons name="call-outline" size={11} /> {item.mobile_no}
-            </Text>
+            <View style={{ alignItems: "flex-end" }}>
+              {isResolved ? (
+                <StatusPill text="RESOLVED" tone="solid" />
+              ) : needsResolve ? (
+                <StatusPill text="ACCEPTED" tone="mid" />
+              ) : (
+                <StatusPill text="PENDING" tone="outline" />
+              )}
+            </View>
           </View>
 
-          <View style={{ alignItems: "flex-end" }}>
-            {isResolved ? (
-              <StatusPill text="RESOLVED" tone="success" />
-            ) : needsResolve ? (
-              <StatusPill text="ACCEPTED" tone="info" />
-            ) : (
-              <StatusPill text="PENDING" tone="warning" />
+          <View style={styles.addrBlock}>
+            <Ionicons name="location" size={14} color={GREEN.strong} />
+            <Text style={styles.addrText} numberOfLines={2}>
+              {item.landmark || item.location_name || "—"}
+            </Text>
+            {!!item.latitude && !!item.longitude && (
+              <TouchableOpacity
+                onPress={() =>
+                  Linking.openURL(
+                    `https://www.google.com/maps?q=${item.latitude},${item.longitude}`,
+                  )
+                }
+              >
+                <Text style={styles.mapLink}>Open Map</Text>
+              </TouchableOpacity>
             )}
           </View>
-        </View>
 
-        <View style={styles.addrBlock}>
-          <Ionicons name="location-outline" size={14} color={GREEN.muted} />
+          <View style={styles.photoRow}>
+            <PhotoThumb
+              label="Report"
+              photos={reportPhotos}
+              onPress={() => openPhotoViewer(reportPhotos, 0)}
+            />
+            <PhotoThumb
+              label="Resolution"
+              photos={resolutionPhotos}
+              onPress={() => openPhotoViewer(resolutionPhotos, 0)}
+              emptyText="Pending"
+            />
+          </View>
 
-          <Text style={styles.addrText} numberOfLines={2}>
-            {item.landmark || item.location_name || "—"}
-          </Text>
-
-          {!!item.latitude && !!item.longitude && (
-            <TouchableOpacity
-              onPress={() =>
-                Linking.openURL(
-                  `https://www.google.com/maps?q=${item.latitude},${item.longitude}`,
-                )
-              }
-            >
-              <Text style={styles.mapLink}>Open Map</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-
-        <View style={styles.photoRow}>
-          <PhotoThumb
-            label="Report"
-            photos={reportPhotos}
-            onPress={() => openPhotoViewer(reportPhotos, 0)}
-          />
-
-          <PhotoThumb
-            label="Resolution"
-            photos={resolutionPhotos}
-            onPress={() => openPhotoViewer(resolutionPhotos, 0)}
-            emptyText="Pending"
-          />
-        </View>
-
-        <View style={styles.actionRow}>
-          {isPendingAccept && (
-            <TouchableOpacity
-              style={[styles.btn, { backgroundColor: GREEN.success }]}
-              onPress={() => AcceptIncident(item)}
-            >
-              <Ionicons
-                name="checkmark-circle-outline"
-                size={16}
-                color="#fff"
-              />
-              <Text style={styles.btnText}>Accept</Text>
-            </TouchableOpacity>
-          )}
-
-          {needsResolve && (
-            <TouchableOpacity
-              style={[styles.btn, { backgroundColor: GREEN.warning }]}
-              onPress={() => handleShowResolve(item)}
-            >
-              <Ionicons name="construct-outline" size={16} color="#fff" />
-              <Text style={styles.btnText}>Resolve</Text>
-            </TouchableOpacity>
-          )}
-
-          {isResolved && (
-            <TouchableOpacity
-              style={[styles.btn, styles.btnOutline]}
-              onPress={() => setDetailIncident(item)}
-            >
-              <Ionicons name="eye-outline" size={16} color={GREEN.leaf} />
-
-              <Text style={[styles.btnText, { color: GREEN.leaf }]}>
-                View Details
-              </Text>
-            </TouchableOpacity>
-          )}
+          <View style={styles.actionRow}>
+            {isPendingAccept && (
+              <TouchableOpacity
+                style={[styles.btn, { backgroundColor: GREEN.strong }]}
+                onPress={() => AcceptIncident(item)}
+              >
+                <Ionicons
+                  name="checkmark-circle-outline"
+                  size={16}
+                  color="#fff"
+                />
+                <Text style={styles.btnText}>Accept</Text>
+              </TouchableOpacity>
+            )}
+            {needsResolve && (
+              <TouchableOpacity
+                style={[styles.btn, { backgroundColor: GREEN.deep }]}
+                onPress={() => handleShowResolve(item)}
+              >
+                <Ionicons name="construct-outline" size={16} color="#fff" />
+                <Text style={styles.btnText}>Resolve</Text>
+              </TouchableOpacity>
+            )}
+            {isResolved && (
+              <TouchableOpacity
+                style={[styles.btn, styles.btnOutline]}
+                onPress={() => setDetailIncident(item)}
+              >
+                <Ionicons name="eye-outline" size={16} color={GREEN.leaf} />
+                <Text style={[styles.btnText, { color: GREEN.leaf }]}>
+                  View Details
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
       </View>
     );
   };
 
   /* ---------- Screen ---------- */
-
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
-     <View
-  style={[
-    styles.header,
-    {
-      paddingVertical: activeCategory ? 0 : 6,
-    },
-  ]}
->
-        {activeCategory && (
-          <TouchableOpacity
-          style={styles.backBtn}
-          onPress={() =>
-            activeCategory ? goBackToCategories() : navigation?.goBack?.()
-          }
-        >
-          <Ionicons name="chevron-back" size={22} color="#fff" />
-        </TouchableOpacity>
-        )}
-        
+      {/* ---- NEW CARD-STYLE HEADER ---- */}
+      <View style={styles.headerWrap}>
+        <View style={styles.headerCard}>
+          <View style={styles.headerIconBadge}>
+            <Ionicons
+              name={activeCategory ? "paw" : "shield-checkmark"}
+              size={20}
+              color="#fff"
+            />
+          </View>
 
-        <Text style={styles.headerTitle} numberOfLines={1}>
-          {activeCategory ? activeCategory.label : "Incidents Report"}
-        </Text>
+          <View style={styles.headerTextWrap}>
+            <Text style={styles.headerTitle} numberOfLines={1}>
+              {activeCategory ? activeCategory.label : "Incidents Report"}
+            </Text>
+            <Text style={styles.headerSub} numberOfLines={1}>
+              {activeCategory ? CONTEXT_HEADING : CONTEXT_HEADING}
+            </Text>
+          </View>
 
-        <View style={{ width: 32 }} />
+          {activeCategory ? (
+            <TouchableOpacity
+              style={styles.headerBackBtn}
+              onPress={goBackToCategories}
+              activeOpacity={0.85}
+            >
+              <Ionicons name="arrow-back" size={18} color={GREEN.deep} />
+            </TouchableOpacity>
+          ) : (
+            <View style={styles.headerDot} />
+          )}
+        </View>
       </View>
-
-      {/* <View style={styles.ribbon}>
-        <Ionicons
-          name="information-circle-outline"
-          size={16}
-          color={GREEN.deep}
-        />
-
-        <Text style={styles.ribbonText}>{CONTEXT_HEADING}</Text>
-      </View> */}
 
       {!activeCategory && (
         <ScrollView
-          style={styles.bodyScroll}
-          contentContainerStyle={styles.listContent}
+          style={styles.body}
+          contentContainerStyle={styles.bodyContent}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.sectionLabel}>Select a category</Text>
+          <View style={styles.sectionRow}>
+            <View style={styles.sectionBar} />
+            <Text style={styles.sectionLabel}>Select a category</Text>
+          </View>
 
-      <View style={styles.categoryGrid}>
-  {Array.from({ length: Math.ceil(CATEGORIES.length / 2) }).map((_, r) => {
-    const pair = CATEGORIES.slice(r * 2, r * 2 + 2);
-    return (
-      <View key={r} style={styles.categoryRow}>
-        {pair.map((cat) => renderCategory(cat))}
-        {/* keeps a lone last card at half width */}
-        {pair.length === 1 && <View style={{ flex: 1 }} />}
-      </View>
-    );
-  })}
-</View>
+          <View style={styles.categoryGrid}>
+            {Array.from({ length: Math.ceil(CATEGORIES.length / 2) }).map(
+              (_, r) => {
+                const pair = CATEGORIES.slice(r * 2, r * 2 + 2);
+                return (
+                  <View key={r} style={styles.categoryRow}>
+                    {pair.map((cat) => renderCategory(cat))}
+                    {pair.length === 1 && <View style={{ flex: 1 }} />}
+                  </View>
+                );
+              },
+            )}
+          </View>
 
           <View style={{ height: 30 }} />
         </ScrollView>
@@ -682,44 +598,48 @@ const renderCategory = (item) => (
             </View>
           ) : data.length === 0 ? (
             <ScrollView
-              style={styles.bodyScroll}
+              style={styles.body}
               contentContainerStyle={styles.center}
               refreshControl={
                 <RefreshControl
                   refreshing={refreshing}
-                  onRefresh={() => getdetailsVoluntter(activeCategory.id, true)}
+                  onRefresh={() =>
+                    getdetailsVoluntter(activeCategory.id, true)
+                  }
                   colors={[GREEN.leaf]}
                   tintColor={GREEN.leaf}
                 />
               }
             >
-              <Ionicons
-                name="alert-circle-outline"
-                size={42}
-                color={GREEN.muted}
-              />
-
+              <View style={styles.emptyIconWrap}>
+                <Ionicons
+                  name="alert-circle-outline"
+                  size={34}
+                  color={GREEN.strong}
+                />
+              </View>
               <Text style={styles.emptyText}>
                 No data found for {activeCategory.label}
               </Text>
             </ScrollView>
           ) : (
             <ScrollView
-              style={styles.bodyScroll}
-              contentContainerStyle={styles.listContent}
+              style={styles.body}
+              contentContainerStyle={styles.bodyContent}
               showsVerticalScrollIndicator={false}
               nestedScrollEnabled
               refreshControl={
                 <RefreshControl
                   refreshing={refreshing}
-                  onRefresh={() => getdetailsVoluntter(activeCategory.id, true)}
+                  onRefresh={() =>
+                    getdetailsVoluntter(activeCategory.id, true)
+                  }
                   colors={[GREEN.leaf]}
                   tintColor={GREEN.leaf}
                 />
               }
             >
               {data.map((item, index) => renderIncident(item, index))}
-
               <View style={{ height: 30 }} />
             </ScrollView>
           )}
@@ -727,7 +647,6 @@ const renderCategory = (item) => (
       )}
 
       {/* ---------- RESOLVE MODAL ---------- */}
-
       <Modal
         visible={showResolveModal}
         animationType="slide"
@@ -740,12 +659,14 @@ const renderCategory = (item) => (
             style={styles.modalSheet}
           >
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle} numberOfLines={2}>
+              <Text style={styles.modalHeaderTitle} numberOfLines={2}>
                 {CONTEXT_HEADING} — Resolve Incident
               </Text>
-
-              <TouchableOpacity onPress={closeResolveModal}>
-                <Ionicons name="close" size={22} color="#fff" />
+              <TouchableOpacity
+                style={styles.modalClose}
+                onPress={closeResolveModal}
+              >
+                <Ionicons name="close" size={18} color="#fff" />
               </TouchableOpacity>
             </View>
 
@@ -760,24 +681,24 @@ const renderCategory = (item) => (
                   {({ remove, push }) => (
                     <View>
                       {formik.values.resolutionPhotos.map((image, index) => (
-                        <View key={index} style={styles.photoRow}>
+                        <View key={index} style={styles.photoInputRow}>
                           <TouchableOpacity
                             style={styles.photoBtn}
                             onPress={() =>
                               ImageBucketRN(
                                 formik,
-                                "APFD/CAMPA/resolution-photos/", // same path as web
-                                `resolutionPhotos[${index}]`, // same field name
-                                20971520, // 20 MB
-                                "all", // camera / gallery / files
-                                dispatch, // required by util
+                                "APFD/CAMPA/resolution-photos/",
+                                `resolutionPhotos[${index}]`,
+                                20971520,
+                                "all",
+                                dispatch,
                               )
                             }
                           >
                             <Ionicons
                               name="image-outline"
                               size={18}
-                              color="#016817"
+                              color={GREEN.deep}
                             />
                             <Text style={styles.photoBtnText}>
                               {image
@@ -812,10 +733,10 @@ const renderCategory = (item) => (
                         <Ionicons name="add" size={16} color="#fff" />
                         <Text style={styles.addBtnText}>Add Photo</Text>
                       </TouchableOpacity>
-                      {typeof formik.errors.incidentPhotos === "string" &&
-                        formik.touched.incidentPhotos && (
+                      {typeof formik.errors.resolutionPhotos === "string" &&
+                        formik.touched.resolutionPhotos && (
                           <Text style={styles.errorText}>
-                            {formik.errors.incidentPhotos}
+                            {formik.errors.resolutionPhotos}
                           </Text>
                         )}
                     </View>
@@ -833,7 +754,6 @@ const renderCategory = (item) => (
                     const active =
                       formik.values.resolutionType ===
                       String(rt.resolution_type_id);
-
                     return (
                       <TouchableOpacity
                         key={rt.resolution_type_id}
@@ -873,14 +793,13 @@ const renderCategory = (item) => (
                     <Text style={styles.fieldLabel}>
                       Other Resolution Type? *
                     </Text>
-
                     <TextInput
                       style={styles.input}
                       value={formik.values.othersResolvedType}
                       onChangeText={formik.handleChange("othersResolvedType")}
                       placeholder="Enter other resolution type"
+                      placeholderTextColor="#7FA68A"
                     />
-
                     {formik.errors.othersResolvedType && (
                       <Text style={styles.errorText}>
                         {formik.errors.othersResolvedType}
@@ -911,9 +830,12 @@ const renderCategory = (item) => (
                   multiline
                   numberOfLines={4}
                   value={formik.values.acceptRemarks}
-                  onChangeText={(t) => formik.setFieldValue("acceptRemarks", t)}
+                  onChangeText={(t) =>
+                    formik.setFieldValue("acceptRemarks", t)
+                  }
                   onBlur={formik.handleBlur("acceptRemarks")}
                   placeholder="Enter remarks"
+                  placeholderTextColor="#7FA68A"
                 />
 
                 {formik.touched.acceptRemarks &&
@@ -932,13 +854,11 @@ const renderCategory = (item) => (
               >
                 <Text style={styles.footerBtnSecondaryText}>Close</Text>
               </TouchableOpacity>
-
               <TouchableOpacity
                 style={[styles.footerBtn, styles.footerBtnPrimary]}
                 onPress={formik.handleSubmit}
               >
                 <Ionicons name="save-outline" size={16} color="#fff" />
-
                 <Text style={styles.footerBtnPrimaryText}>
                   Save Verification
                 </Text>
@@ -949,7 +869,6 @@ const renderCategory = (item) => (
       </Modal>
 
       {/* ---------- DETAIL MODAL ---------- */}
-
       <Modal
         visible={!!detailIncident}
         animationType="slide"
@@ -959,10 +878,12 @@ const renderCategory = (item) => (
         <View style={styles.modalBackdrop}>
           <View style={styles.modalSheet}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Incident Details</Text>
-
-              <TouchableOpacity onPress={() => setDetailIncident(null)}>
-                <Ionicons name="close" size={22} color="#fff" />
+              <Text style={styles.modalHeaderTitle}>Incident Details</Text>
+              <TouchableOpacity
+                style={styles.modalClose}
+                onPress={() => setDetailIncident(null)}
+              >
+                <Ionicons name="close" size={18} color="#fff" />
               </TouchableOpacity>
             </View>
 
@@ -970,14 +891,9 @@ const renderCategory = (item) => (
               {detailIncident && (
                 <>
                   <View
-                    style={{
-                      flexDirection: "row",
-                      gap: 8,
-                      marginBottom: 14,
-                    }}
+                    style={{ flexDirection: "row", gap: 8, marginBottom: 14 }}
                   >
-                    <StatusPill text="Resolved" tone="success" />
-
+                    <StatusPill text="Resolved" tone="solid" />
                     <SeverityPill
                       severity={detailIncident.severity_of_urgency}
                     />
@@ -1002,9 +918,7 @@ const renderCategory = (item) => (
                     ].map((s, i) => (
                       <View key={i} style={styles.timelineItem}>
                         <View style={styles.timelineDot} />
-
                         <Text style={styles.timelineLabel}>{s.label}</Text>
-
                         <Text style={styles.timelineValue}>{s.value}</Text>
                       </View>
                     ))}
@@ -1012,22 +926,18 @@ const renderCategory = (item) => (
 
                   <View style={styles.section}>
                     <Text style={styles.sectionTitle}>Basic Information</Text>
-
                     <DetailRow
                       label="Reference ID"
                       value={detailIncident.incident_ref_id}
                     />
-
                     <DetailRow
                       label="Resolved By"
                       value={detailIncident.vajraid}
                     />
-
                     <DetailRow
                       label="Incident Date"
                       value={`${detailIncident.incident_date} at ${detailIncident.incident_time}`}
                     />
-
                     <DetailRow
                       label="Contact"
                       value={detailIncident.mobile_no}
@@ -1036,12 +946,10 @@ const renderCategory = (item) => (
 
                   <View style={styles.section}>
                     <Text style={styles.sectionTitle}>Location Details</Text>
-
                     <DetailRow
                       label="Location"
                       value={detailIncident.location_name}
                     />
-
                     <DetailRow
                       label="Landmark"
                       value={detailIncident.landmark}
@@ -1062,20 +970,12 @@ const renderCategory = (item) => (
                         size={22}
                         color={GREEN.leaf}
                       />
-
-                      <View
-                        style={{
-                          flex: 1,
-                          marginLeft: 10,
-                        }}
-                      >
+                      <View style={{ flex: 1, marginLeft: 10 }}>
                         <Text style={styles.mapCardTitle}>Location Map</Text>
-
                         <Text style={styles.mapCardSub}>
                           {detailIncident.latitude}, {detailIncident.longitude}
                         </Text>
                       </View>
-
                       <Ionicons
                         name="chevron-forward"
                         size={18}
@@ -1086,7 +986,6 @@ const renderCategory = (item) => (
 
                   <View style={styles.section}>
                     <Text style={styles.sectionTitle}>Description</Text>
-
                     <Text style={styles.desc}>
                       {detailIncident.description || "No description provided"}
                     </Text>
@@ -1097,7 +996,6 @@ const renderCategory = (item) => (
                       Report Photos (
                       {parseJsonSafe(detailIncident.reportphotos).length})
                     </Text>
-
                     <PhotoStrip
                       photos={parseJsonSafe(detailIncident.reportphotos)}
                       onPress={(i) =>
@@ -1114,7 +1012,6 @@ const renderCategory = (item) => (
                       Resolution Photos (
                       {parseJsonSafe(detailIncident.resolutionphotos).length})
                     </Text>
-
                     <PhotoStrip
                       photos={parseJsonSafe(detailIncident.resolutionphotos)}
                       onPress={(i) =>
@@ -1133,7 +1030,6 @@ const renderCategory = (item) => (
       </Modal>
 
       {/* ---------- PHOTO VIEWER ---------- */}
-
       <Modal
         visible={!!photoViewer}
         animationType="fade"
@@ -1153,21 +1049,13 @@ const renderCategory = (item) => (
               horizontal
               pagingEnabled
               showsHorizontalScrollIndicator={false}
-              contentOffset={{
-                x: photoViewer.index * SCREEN_W,
-                y: 0,
-              }}
+              contentOffset={{ x: photoViewer.index * SCREEN_W, y: 0 }}
             >
               {photoViewer.list.map((p, i) => (
                 <View key={i} style={{ width: SCREEN_W }}>
                   <Image
-                    source={{
-                      uri: p,
-                    }}
-                    style={{
-                      width: SCREEN_W,
-                      height: "100%",
-                    }}
+                    source={{ uri: p }}
+                    style={{ width: SCREEN_W, height: "100%" }}
                     resizeMode="contain"
                   />
                 </View>
@@ -1181,22 +1069,15 @@ const renderCategory = (item) => (
 }
 
 /* ---------- Reusable Photo Components ---------- */
-
 function PhotoThumb({ label, photos, onPress, emptyText = "No Photos" }) {
   return (
     <TouchableOpacity style={styles.photoThumbWrap} onPress={onPress}>
       <Text style={styles.photoLabel}>{label}</Text>
       {photos.length > 0 ? (
-        <Image
-          source={{
-            uri: photos[0],
-          }}
-          style={styles.photoThumb}
-        />
+        <Image source={{ uri: photos[0] }} style={styles.photoThumb} />
       ) : (
         <View style={[styles.photoThumb, styles.photoEmpty]}>
-          <Ionicons name="image-outline" size={20} color={GREEN.muted} />
-
+          <Ionicons name="image-outline" size={20} color={GREEN.strong} />
           <Text style={styles.photoEmptyText}>{emptyText}</Text>
         </View>
       )}
@@ -1205,26 +1086,14 @@ function PhotoThumb({ label, photos, onPress, emptyText = "No Photos" }) {
 }
 
 function PhotoStrip({ photos, onPress }) {
-  if (!photos.length) {
+  if (!photos.length)
     return <Text style={styles.mutedText}>No photos available</Text>;
-  }
-
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-      <View
-        style={{
-          flexDirection: "row",
-          gap: 8,
-        }}
-      >
+      <View style={{ flexDirection: "row", gap: 8 }}>
         {photos.map((p, i) => (
           <TouchableOpacity key={i} onPress={() => onPress(i)}>
-            <Image
-              source={{
-                uri: p,
-              }}
-              style={styles.stripPhoto}
-            />
+            <Image source={{ uri: p }} style={styles.stripPhoto} />
           </TouchableOpacity>
         ))}
       </View>
@@ -1235,188 +1104,212 @@ function PhotoStrip({ photos, onPress }) {
 export default VolunteerIncidentsReport;
 
 /* ---------- Styles ---------- */
-
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: GREEN.page,
-  },
+  safeArea: { flex: 1, backgroundColor: GREEN.page },
 
-  header: {
-    backgroundColor: GREEN.deep,
-    paddingHorizontal: 12,
-    // paddingVertical: activeCategory ? 0: 2,
+  /* ========= NEW HEADER ========= */
+  headerWrap: {
+    backgroundColor: GREEN.page,
+    paddingHorizontal: 14,
+    paddingTop: 8,
+    paddingBottom: 10,
+  },
+  headerCard: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    backgroundColor: GREEN.deep,
     borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    shadowColor: GREEN.ink,
+    shadowOpacity: 0.22,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 6,
+    gap: 10,
   },
-
-  backBtn: {
-    padding: 6,
+  headerIconBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: GREEN.strong,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.5,
+    borderColor: GREEN.mid,
   },
-
+  headerTextWrap: {
+    flex: 1,
+    justifyContent: "center",
+  },
   headerTitle: {
     color: "#fff",
-    fontSize: 16,
-    fontWeight: "800",
-    flex: 1,
-    textAlign: "center",
+    fontSize: 15,
+    fontWeight: "900",
+    letterSpacing: 0.4,
+  },
+  headerSub: {
+    color: GREEN.mint,
+    fontSize: 10,
+    fontWeight: "600",
+    marginTop: 1,
+    letterSpacing: 0.2,
+  },
+  headerBackBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: GREEN.mint,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  headerDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: GREEN.light,
+    marginRight: 4,
   },
 
-  ribbon: {
-    backgroundColor: GREEN.pale,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+  /* body */
+  body: { flex: 1, backgroundColor: GREEN.page },
+  bodyContent: { padding: 16, paddingBottom: 36 },
+
+  /* section label — base */
+  sectionRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: GREEN.border,
+    marginBottom: 12,
   },
-
-  ribbonText: {
-    color: GREEN.deep,
+  sectionBar: {
+    width: 4,
+    height: 16,
+    borderRadius: 2,
+    backgroundColor: GREEN.mid,
+  },
+  sectionLabel: {
     fontSize: 12,
-    fontWeight: "700",
-    flex: 1,
-  },
-
-  bodyScroll: {
-    flex: 1,
-    backgroundColor: GREEN.page,
-  },
-
-  listContent: {
-    padding: 14,
+    fontWeight: "800",
+    color: GREEN.leaf,
+    textTransform: "uppercase",
+    letterSpacing: 1.4,
   },
 
   center: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
+    gap: 10,
     paddingVertical: 40,
   },
-
-  emptyText: {
-    color: GREEN.muted,
-    fontSize: 13,
-    fontWeight: "600",
+  emptyIconWrap: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: GREEN.soft,
+    alignItems: "center",
+    justifyContent: "center",
   },
+  emptyText: { color: GREEN.muted, fontSize: 13, fontWeight: "700" },
+  mutedText: { color: GREEN.muted, fontSize: 12 },
 
-  mutedText: {
-    color: GREEN.muted,
-    fontSize: 12,
+  /* category grid */
+  categoryGrid: { rowGap: 12 },
+  categoryRow: { flexDirection: "row", gap: 12 },
+  categoryCard: {
+    flex: 1,
+    borderRadius: 22,
+    borderWidth: 1.5,
+    paddingHorizontal: 14,
+    paddingBottom: 14,
+    paddingTop: 22,
+    overflow: "hidden",
+    shadowColor: GREEN.dark,
+    shadowOpacity: 0.18,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 4,
   },
-
-  sectionLabel: {
-    fontSize: 11,
-    fontWeight: "800",
-    color: GREEN.muted,
-    textTransform: "uppercase",
-    letterSpacing: 1.2,
-    marginBottom: 10,
+  categoryAccentBar: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 6,
   },
-
-  // categoryCard: {
-  //   flexDirection: "row",
-  //   alignItems: "center",
-  //   backgroundColor: "#fff",
-  //   borderRadius: 16,
-  //   borderWidth: 1.5,
-  //   padding: 14,
-  //   marginBottom: 12,
-  //   gap: 12,
-  //   shadowColor: GREEN.deep,
-  //   shadowOpacity: 0.06,
-  //   shadowRadius: 6,
-  //   shadowOffset: {
-  //     width: 0,
-  //     height: 2,
-  //   },
-  //   elevation: 2,
-  // },
-
-  // categoryIcon: {
-  //   width: 48,
-  //   height: 48,
-  //   borderRadius: 14,
-  //   alignItems: "center",
-  //   justifyContent: "center",
-  //   borderWidth: 1,
-  // },
-
-  // categoryTitle: {
-  //   fontSize: 15,
-  //   fontWeight: "800",
-  // },
-
-  // categorySub: {
-  //   fontSize: 11,
-  //   color: GREEN.muted,
-  //   marginTop: 2,
-  // },
-
-  incidentCard: {
-    backgroundColor: "#fff",
-    borderRadius: 14,
+  categoryIconWrap: {
+    width: 54,
+    height: 54,
+    borderRadius: 18,
+    backgroundColor: "rgba(255,255,255,0.7)",
     borderWidth: 1.5,
     borderColor: GREEN.border,
-    padding: 12,
-    marginBottom: 12,
-    shadowColor: GREEN.deep,
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 10,
+  },
+  categoryTitle: { fontSize: 16, fontWeight: "800" },
+  categorySub: {
+    fontSize: 11.5,
+    color: GREEN.muted,
+    marginTop: 4,
+    lineHeight: 16,
+    fontWeight: "500",
+    minHeight: 32,
+  },
+  categoryGo: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 20,
+    marginTop: 10,
+    backgroundColor: "#fff",
+  },
+  categoryGoText: { color: GREEN.deep, fontSize: 11, fontWeight: "800" },
+
+  /* incident card — base */
+  incidentCard: {
+    flexDirection: "row",
+    backgroundColor: "#fff",
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: GREEN.border,
+    marginBottom: 14,
+    overflow: "hidden",
+    shadowColor: GREEN.dark,
+    shadowOpacity: 0.07,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
     elevation: 2,
   },
-
-  incidentHeader: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 8,
-  },
-
+  incidentAccent: { width: 5, backgroundColor: GREEN.strong },
+  incidentInner: { flex: 1, padding: 14 },
+  incidentHeader: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
   refPill: {
-    backgroundColor: "#E3F2FD",
+    backgroundColor: GREEN.soft,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
   },
-
-  refPillText: {
-    color: GREEN.blue,
-    fontSize: 10,
-    fontWeight: "800",
-  },
-
+  refPillText: { color: GREEN.deep, fontSize: 10, fontWeight: "800" },
   animalLine: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "800",
     color: GREEN.text,
-    marginTop: 6,
+    marginTop: 8,
   },
-
-  metaSmall: {
-    fontSize: 11,
-    color: GREEN.muted,
-    marginTop: 3,
-  },
-
+  metaSmall: { fontSize: 11, color: GREEN.muted, marginTop: 3 },
   pill: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: 20,
+    borderWidth: 1,
   },
-
-  pillText: {
-    fontSize: 10,
-    fontWeight: "800",
-  },
+  pillText: { fontSize: 10, fontWeight: "800", letterSpacing: 0.3 },
 
   addrBlock: {
     flexDirection: "row",
@@ -1424,59 +1317,37 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 10,
     backgroundColor: GREEN.pale,
-    padding: 8,
-    borderRadius: 8,
+    padding: 9,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: GREEN.soft,
   },
+  addrText: { flex: 1, fontSize: 11, color: GREEN.text },
+  mapLink: { fontSize: 11, color: GREEN.strong, fontWeight: "800" },
 
-  addrText: {
-    flex: 1,
-    fontSize: 11,
-    color: GREEN.text,
-  },
-
-  mapLink: {
-    fontSize: 11,
-    color: GREEN.blue,
-    fontWeight: "800",
-  },
-
-  photoRow: {
-    flexDirection: "row",
-    gap: 10,
-    marginTop: 10,
-  },
-
-  photoThumbWrap: {
-    flex: 1,
-  },
-
+  photoRow: { flexDirection: "row", gap: 10, marginTop: 10 },
+  photoThumbWrap: { flex: 1 },
   photoLabel: {
     fontSize: 10,
     color: GREEN.muted,
     fontWeight: "700",
     marginBottom: 4,
   },
-
   photoThumb: {
     width: "100%",
-    height: 84,
-    borderRadius: 8,
+    height: 92,
+    borderRadius: 12,
     backgroundColor: GREEN.soft,
   },
-
   photoEmpty: {
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderStyle: "dashed",
-    borderColor: GREEN.border,
+    borderColor: GREEN.mint,
+    backgroundColor: GREEN.pale,
   },
-
-  photoEmptyText: {
-    fontSize: 10,
-    color: GREEN.muted,
-    marginTop: 2,
-  },
+  photoEmptyText: { fontSize: 10, color: GREEN.muted, marginTop: 2 },
 
   actionRow: {
     flexDirection: "row",
@@ -1484,63 +1355,58 @@ const styles = StyleSheet.create({
     marginTop: 12,
     gap: 8,
   },
-
   btn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 12,
   },
-
   btnOutline: {
     backgroundColor: "#fff",
     borderWidth: 1.5,
-    borderColor: GREEN.leaf,
+    borderColor: GREEN.strong,
   },
+  btnText: { color: "#fff", fontWeight: "800", fontSize: 12 },
 
-  btnText: {
-    color: "#fff",
-    fontWeight: "800",
-    fontSize: 12,
-  },
-
+  /* modal — base */
   modalBackdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.45)",
+    backgroundColor: "rgba(5,46,22,0.5)",
     justifyContent: "flex-end",
   },
-
   modalSheet: {
     height: "92%",
     backgroundColor: GREEN.page,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
     overflow: "hidden",
   },
-
   modalHeader: {
     backgroundColor: GREEN.deep,
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 15,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 10,
   },
-
-  modalTitle: {
+  modalHeaderTitle: {
     color: "#fff",
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "800",
     flex: 1,
   },
-
-  modalBody: {
-    padding: 14,
-    paddingBottom: 30,
+  modalClose: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: "rgba(255,255,255,0.16)",
+    alignItems: "center",
+    justifyContent: "center",
   },
-
+  modalBody: { padding: 14, paddingBottom: 30 },
   modalFooter: {
     flexDirection: "row",
     gap: 10,
@@ -1549,146 +1415,97 @@ const styles = StyleSheet.create({
     borderTopColor: GREEN.border,
     backgroundColor: "#fff",
   },
-
   footerBtn: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    paddingVertical: 12,
-    borderRadius: 10,
+    paddingVertical: 13,
+    borderRadius: 14,
   },
-
-  footerBtnSecondary: {
-    backgroundColor: "#E2E8F0",
-  },
-
+  footerBtnSecondary: { backgroundColor: GREEN.soft },
   footerBtnSecondaryText: {
-    color: GREEN.text,
+    color: GREEN.deep,
     fontWeight: "800",
     fontSize: 13,
   },
+  footerBtnPrimary: { backgroundColor: GREEN.deep },
+  footerBtnPrimaryText: { color: "#fff", fontWeight: "800", fontSize: 13 },
 
-  footerBtnPrimary: {
-    backgroundColor: GREEN.leaf,
-  },
-
-  footerBtnPrimaryText: {
-    color: "#fff",
-    fontWeight: "800",
-    fontSize: 13,
-  },
-
+  /* form — base */
   fieldLabel: {
     fontSize: 12,
     fontWeight: "800",
-    color: GREEN.text,
+    color: GREEN.deep,
     marginBottom: 6,
     marginTop: 14,
   },
-
   input: {
     borderWidth: 1.5,
     borderColor: GREEN.border,
-    borderRadius: 10,
-    padding: 10,
+    borderRadius: 12,
+    padding: 11,
     fontSize: 13,
     color: GREEN.text,
     backgroundColor: "#fff",
   },
-
-  textArea: {
-    minHeight: 90,
-    textAlignVertical: "top",
-  },
-
+  textArea: { minHeight: 90, textAlignVertical: "top" },
   errorText: {
-    color: GREEN.danger,
+    color: GREEN.deep,
     fontSize: 11,
     marginTop: 4,
-    fontWeight: "600",
+    fontWeight: "800",
   },
-
-  photoInputRow: {
-    flexDirection: "row",
-    gap: 8,
-    marginBottom: 8,
-  },
-
+  photoInputRow: { flexDirection: "row", gap: 8, marginBottom: 8 },
   removeBtn: {
-    width: 40,
-    borderRadius: 10,
+    width: 42,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: GREEN.danger,
+    backgroundColor: GREEN.leaf,
   },
-
   addBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
     alignSelf: "flex-start",
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    backgroundColor: GREEN.leaf,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 20,
+    backgroundColor: GREEN.strong,
     marginTop: 4,
   },
-
-  addBtnText: {
-    color: "#fff",
-    fontWeight: "800",
-    fontSize: 12,
-  },
-
-  pillRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-
+  addBtnText: { color: "#fff", fontWeight: "800", fontSize: 12 },
+  pillRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   selectPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingHorizontal: 15,
+    paddingVertical: 9,
     borderRadius: 20,
     borderWidth: 1.5,
     borderColor: GREEN.border,
     backgroundColor: "#fff",
   },
+  selectPillActive: { backgroundColor: GREEN.deep, borderColor: GREEN.deep },
+  selectPillText: { fontSize: 12, fontWeight: "700", color: GREEN.muted },
+  selectPillTextActive: { color: "#fff" },
 
-  selectPillActive: {
-    backgroundColor: GREEN.leaf,
-    borderColor: GREEN.leaf,
-  },
-
-  selectPillText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: GREEN.muted,
-  },
-
-  selectPillTextActive: {
-    color: "#fff",
-  },
-
+  /* detail — base */
   timelineWrap: {
     flexDirection: "row",
     justifyContent: "space-between",
     marginBottom: 14,
     gap: 8,
   },
-
   timelineItem: {
     flex: 1,
     alignItems: "center",
     backgroundColor: "#fff",
-    borderRadius: 10,
+    borderRadius: 14,
     padding: 10,
     borderWidth: 1,
     borderColor: GREEN.border,
   },
-
   timelineDot: {
     width: 12,
     height: 12,
@@ -1696,13 +1513,7 @@ const styles = StyleSheet.create({
     backgroundColor: GREEN.leaf,
     marginBottom: 6,
   },
-
-  timelineLabel: {
-    fontSize: 11,
-    fontWeight: "800",
-    color: GREEN.text,
-  },
-
+  timelineLabel: { fontSize: 11, fontWeight: "800", color: GREEN.text },
   timelineValue: {
     fontSize: 10,
     color: GREEN.muted,
@@ -1712,35 +1523,31 @@ const styles = StyleSheet.create({
 
   section: {
     backgroundColor: "#fff",
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: GREEN.border,
-    padding: 12,
+    padding: 14,
     marginBottom: 12,
   },
-
   sectionTitle: {
     fontSize: 13,
     fontWeight: "800",
-    color: GREEN.text,
+    color: GREEN.deep,
     marginBottom: 8,
   },
-
   detailRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingVertical: 5,
+    paddingVertical: 6,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: GREEN.border,
   },
-
   detailLabel: {
     color: GREEN.muted,
     fontSize: 12,
     fontWeight: "600",
     flex: 1,
   },
-
   detailValue: {
     color: GREEN.text,
     fontSize: 12,
@@ -1748,23 +1555,20 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: "right",
   },
-
   desc: {
     backgroundColor: GREEN.pale,
     padding: 10,
-    borderRadius: 8,
+    borderRadius: 10,
     fontSize: 12,
     color: GREEN.text,
     lineHeight: 18,
   },
-
   stripPhoto: {
     width: 100,
     height: 100,
-    borderRadius: 8,
+    borderRadius: 12,
     backgroundColor: GREEN.soft,
   },
-
   mapCard: {
     flexDirection: "row",
     alignItems: "center",
@@ -1775,24 +1579,11 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 12,
   },
+  mapCardTitle: { fontSize: 12, fontWeight: "800", color: GREEN.text },
+  mapCardSub: { fontSize: 10, color: GREEN.muted, marginTop: 2 },
 
-  mapCardTitle: {
-    fontSize: 12,
-    fontWeight: "800",
-    color: GREEN.text,
-  },
-
-  mapCardSub: {
-    fontSize: 10,
-    color: GREEN.muted,
-    marginTop: 2,
-  },
-
-  photoViewerBackdrop: {
-    flex: 1,
-    backgroundColor: "#000",
-  },
-
+  /* photo viewer */
+  photoViewerBackdrop: { flex: 1, backgroundColor: "#000" },
   photoViewerClose: {
     position: "absolute",
     top: 44,
@@ -1803,95 +1594,28 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
 
+  /* photo picker */
   photoBtn: {
-    backgroundColor: "#E8F5F0",
-    borderWidth: 1,
-    borderColor: "#B7E1CE",
-    borderRadius: 10,
+    backgroundColor: GREEN.soft,
+    borderWidth: 1.5,
+    borderColor: GREEN.border,
+    borderRadius: 12,
     paddingVertical: 11,
     paddingHorizontal: 16,
     alignItems: "center",
     justifyContent: "center",
+    flex: 1,
   },
-
   photoBtnText: {
-    color: "#0C0566",
-    fontSize: 13,
-    fontWeight: "700",
-    letterSpacing: 0.3,
+    color: GREEN.deep,
+    fontSize: 12,
+    fontWeight: "800",
+    marginTop: 2,
   },
-
-categoryGrid: {
-  rowGap: 12,
-},
-
-categoryRow: {
-  flexDirection: "row",
-  gap: 12,
-},
-
-categoryCard: {
-  flex: 1, // replaces the fixed width, so 2 per row at any screen size
-  borderRadius: 18,
-  borderWidth: 1.5,
-  paddingHorizontal: 12,
-  paddingBottom: 12,
-  paddingTop: 20,
-  overflow: "hidden",
-  shadowColor: GREEN.deep,
-  shadowOpacity: 0.08,
-  shadowRadius: 8,
-  shadowOffset: { width: 0, height: 3 },
-  elevation: 3,
-},
-
-categoryAccentBar: {
-  position: "absolute",
-  top: 0,
-  left: 0,
-  right: 0,
-  height: 6,
-},
-
-categoryIconWrap: {
-  width: 56,
-  height: 56,
-  borderRadius: 28,
-  backgroundColor: "#fff",
-  borderWidth: 1.5,
-  alignItems: "center",
-  justifyContent: "center",
-  marginBottom: 10,
-},
-
-categoryTitle: {
-  fontSize: 14,
-  fontWeight: "800",
-},
-
-categorySub: {
-  fontSize: 11,
-  color: GREEN.muted,
-  marginTop: 3,
-  minHeight: 30, // keeps all tiles the same height
-},
-
-categoryGo: {
-  flexDirection: "row",
-  alignItems: "center",
-  alignSelf: "flex-start",
-  gap: 4,
-  paddingHorizontal: 10,
-  paddingVertical: 5,
-  borderRadius: 12,
-  marginTop: 10,
-},
-
-categoryGoText: {
-  color: "#fff",
-  fontSize: 11,
-  fontWeight: "800",
-},
-
-
+  photoPreview: {
+    width: 46,
+    height: 46,
+    borderRadius: 10,
+    backgroundColor: GREEN.soft,
+  },
 });
