@@ -404,9 +404,9 @@ const generateCaptcha = async () => {
     activeOpacity={0.85}
     onPress={() => navigation.navigate("VolunteerRegistration")}
   >
-    <Ionicons name="person-add-outline" size={26} color="#fff" />
+    {/* <Ionicons name="person-add-outline" size={26} color="#fff" /> */}
 
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1 ,padding:2,display:"flex",justifyContent:"center",alignItems:"center"}}>
       <Text style={styles.navTitle}>Volunteer Registration</Text>
     </View>
 
@@ -418,9 +418,9 @@ const generateCaptcha = async () => {
     activeOpacity={0.85}
     onPress={() => navigation.navigate("IncidentReporting")}
   >
-    <Ionicons name="alert-circle-outline" size={26} color="#fff" />
+    {/* <Ionicons name="alert-circle-outline" size={26} color="#fff" /> */}
 
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1 ,padding:5,display:"flex",justifyContent:"center",alignItems:"center"}}>
       <Text style={styles.navTitle}>Incident Reporting</Text>
     </View>
 
