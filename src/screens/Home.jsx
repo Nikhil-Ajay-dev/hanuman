@@ -398,27 +398,35 @@ const generateCaptcha = async () => {
               <View style={styles.dividerLine} />
             </View>
 
-            <View style={styles.navRow}>
-              <TouchableOpacity
-                style={styles.navBtn}
-                activeOpacity={0.85}
-                onPress={() => navigation.navigate("VolunteerRegistration")}
-              >
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.navTitle}>Volunteer Registration</Text>
-                </View>
-              </TouchableOpacity>
+           <View style={styles.navRow}>
+  <TouchableOpacity
+    style={styles.navBtn}
+    activeOpacity={0.85}
+    onPress={() => navigation.navigate("VolunteerRegistration")}
+  >
+    <Ionicons name="person-add-outline" size={26} color="#fff" />
 
-              <TouchableOpacity
-                style={styles.navBtn}
-                activeOpacity={0.85}
-                onPress={() => navigation.navigate("IncidentReporting")}
-              >
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.navTitle}>Incident Reporting</Text>
-                </View>
-              </TouchableOpacity>
-            </View>
+    <View style={{ flex: 1 }}>
+      <Text style={styles.navTitle}>Volunteer Registration</Text>
+    </View>
+
+    {/* <Ionicons name="chevron-forward" size={18} color="#fff" /> */}
+  </TouchableOpacity>
+
+  <TouchableOpacity
+    style={styles.navBtn}
+    activeOpacity={0.85}
+    onPress={() => navigation.navigate("IncidentReporting")}
+  >
+    <Ionicons name="alert-circle-outline" size={26} color="#fff" />
+
+    <View style={{ flex: 1 }}>
+      <Text style={styles.navTitle}>Incident Reporting</Text>
+    </View>
+
+    {/* <Ionicons name="chevron-forward" size={18} color="#fff" /> */}
+  </TouchableOpacity>
+</View>
 
             {/* Helpline */}
             <TouchableOpacity
@@ -558,9 +566,13 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   navBtn: {
-    flex: 1,
-    backgroundColor: "#fff",
-    borderRadius: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    backgroundColor: "#ffffff",
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: "#CBD5D1",
     paddingVertical: 12,
     paddingHorizontal: 10,
     minHeight: 55,
@@ -613,5 +625,46 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: "hidden",
   },
-  navRow: { flexDirection: "row", gap: 10, alignItems: "stretch" },
+navIcon: {
+  width: 42,
+  height: 42,
+  borderRadius: 12,
+  alignItems: "center",
+  justifyContent: "center",
+},
+
+
+
+navSub: {
+  fontSize: 10,
+  color: GREEN.muted,
+  marginTop: 4,
+},
+
+navRow: {
+  flexDirection: "row",
+  gap: 10,
+  alignItems: "stretch",
+},
+
+navBtn: {
+  flex: 1,
+  backgroundColor: "#087B4A",
+  borderRadius: 10,
+  paddingVertical: 4,
+  paddingHorizontal: 10,
+  minHeight: 30,
+  justifyContent: "center",
+  alignItems: "center",
+  borderWidth: 1,
+  borderColor: GREEN.border,
+  color: "#fff",
+},
+
+navTitle: {
+  fontSize: 12,
+  fontWeight: "800",
+  color: "#FFFFFF",
+  textAlign: "center",
+},
 });

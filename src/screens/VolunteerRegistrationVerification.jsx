@@ -38,6 +38,8 @@ const GREEN = {
   danger: "#C62828",
   warning: "#EF6C00",
   success: "#2E7D32",
+  mint: "#A5D6A7",
+  ink: "#0F3D14",
 };
 
 /* ---------- Small helpers ---------- */
@@ -60,6 +62,11 @@ function StatusPill({ status }) {
         { backgroundColor: isSuccess ? GREEN.soft : "#FDECEA" },
       ]}
     >
+      <Ionicons
+        name={isSuccess ? "checkmark-circle" : "close-circle"}
+        size={12}
+        color={isSuccess ? GREEN.success : GREEN.danger}
+      />
       <Text
         style={[
           styles.statusText,
@@ -208,36 +215,108 @@ function VolunteerRegistrationVerification({ navigation }) {
   /* ---------- Render item ---------- */
   const renderItem = ({ item, index }) => {
     const isPending = item.verification_status === "PENDING AT FRO";
+    const genderIcon =
+      item.gender?.toLowerCase() === "female"
+        ? "female"
+        : item.gender?.toLowerCase() === "male"
+        ? "male"
+        : "person";
+
     return (
       <View style={styles.card}>
-        <View style={styles.cardTop}>
-          <Image
-            source={{ uri: item.volunteer_photo }}
-            style={styles.thumb}
-          />
-          <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={styles.name} numberOfLines={1}>
-              {item.applicant_name}
-            </Text>
-            <Text style={styles.meta}>
-              {item.gender} · {item.date_of_birth_formatted}
-            </Text>
-            <Text style={styles.meta}>Aadhaar: {item.aadhaar}</Text>
+        {/* Left accent bar */}
+        <View
+          style={[
+            styles.cardAccent,
+            {
+              backgroundColor: isPending ? GREEN.warning : GREEN.leaf,
+            },
+          ]}
+        />
+
+        <View style={styles.cardInner}>
+          {/* Top: avatar + info */}
+          <View style={styles.cardTop}>
+            <View style={styles.avatarRing}>
+              <Image
+                source={{ uri: item.volunteer_photo }}
+                style={styles.thumb}
+              />
+            </View>
+
+            <View style={{ flex: 1, marginLeft: 12 }}>
+              <Text style={styles.name} numberOfLines={1}>
+                {item.applicant_name}
+              </Text>
+
+              <View style={styles.metaRow}>
+                <View style={styles.metaPill}>
+                  <Ionicons name={genderIcon} size={11} color={GREEN.leaf} />
+                  <Text style={styles.metaPillText}>{item.gender || "—"}</Text>
+                </View>
+                <View style={styles.metaPill}>
+                  <Ionicons
+                    name="calendar-outline"
+                    size={11}
+                    color={GREEN.leaf}
+                  />
+                  <Text style={styles.metaPillText}>
+                    {item.date_of_birth_formatted || "—"}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.aadhaarRow}>
+                <Ionicons
+                  name="card-outline"
+                  size={13}
+                  color={GREEN.muted}
+                />
+                <Text style={styles.aadhaarText}>
+                  {item.aadhaar || "—"}
+                </Text>
+              </View>
+            </View>
           </View>
-        </View>
-{/* {console.log(item.volunteer_photo)} */}
-        <View style={styles.cardActions}>
-          {isPending ? (
-            <TouchableOpacity
-              style={[styles.actionBtn, { backgroundColor: GREEN.warning }]}
-              onPress={() => openVerify(item)}
-            >
-              <Ionicons name="checkmark-circle-outline" size={16} color="#fff" />
-              <Text style={styles.actionText}>Verify</Text>
-            </TouchableOpacity>
-          ) : (
-            <StatusPill status={item.verification_status} />
-          )}
+
+          {/* Divider */}
+          <View style={styles.cardDivider} />
+
+          {/* Footer: status / action */}
+          <View style={styles.cardFooter}>
+            {item.vajraid ? (
+              <View style={styles.vajraPill}>
+                <Ionicons
+                  name="shield-outline"
+                  size={11}
+                  color={GREEN.deep}
+                />
+                <Text style={styles.vajraText}>{item.vajraid}</Text>
+              </View>
+            ) : (
+              <View />
+            )}
+
+            {isPending ? (
+              <TouchableOpacity
+                style={[
+                  styles.actionBtn,
+                  { backgroundColor: GREEN.warning },
+                ]}
+                onPress={() => openVerify(item)}
+                activeOpacity={0.85}
+              >
+                <Ionicons
+                  name="checkmark-circle-outline"
+                  size={15}
+                  color="#fff"
+                />
+                <Text style={styles.actionText}>Verify</Text>
+              </TouchableOpacity>
+            ) : (
+              <StatusPill status={item.verification_status} />
+            )}
+          </View>
         </View>
       </View>
     );
@@ -245,23 +324,25 @@ function VolunteerRegistrationVerification({ navigation }) {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backBtn}
-          // onPress={() => navigation?.goBack?.()}
-        >
-          {/* <Ionicons name="chevron-back" size={22} color="#fff" /> */}
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Beat Officer Verification</Text>
-        <View style={{ width: 32 }} />
-      </View>
+      {/* ---- CARD-STYLE HEADER ---- */}
+      <View style={styles.headerWrap}>
+        <View style={styles.headerCard}>
+          <View style={styles.headerIconBadge}>
+            <Ionicons name="shield-checkmark" size={20} color="#fff" />
+          </View>
 
-      {/* Context ribbon */}
-      {/* <View style={styles.ribbon}>
-        <Ionicons name="information-circle-outline" size={16} color={GREEN.deep} />
-        <Text style={styles.ribbonText}>{CONTEXT_HEADING}</Text>
-      </View> */}
+          <View style={styles.headerTextWrap}>
+            <Text style={styles.headerTitle} numberOfLines={1}>
+              Beat Officer Verification
+            </Text>
+            <Text style={styles.headerSub} numberOfLines={1}>
+              {CONTEXT_HEADING}
+            </Text>
+          </View>
+
+          <View style={styles.headerDot} />
+        </View>
+      </View>
 
       {/* List */}
       {loading ? (
@@ -331,9 +412,7 @@ function VolunteerRegistrationVerification({ navigation }) {
                       <View style={styles.profileRow}>
                         <Image
                           source={{
-                            uri:
-                              // IMG_DOWNLOAD_URL +
-                              selectedVolunteer.volunteer_photo,
+                            uri: selectedVolunteer.volunteer_photo,
                           }}
                           style={styles.profilePhoto}
                         />
@@ -593,81 +672,219 @@ export default VolunteerRegistrationVerification;
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: GREEN.page },
 
-  /* Header */
-  header: {
-    backgroundColor: GREEN.deep,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  backBtn: { padding: 6 },
-  headerTitle: { color: "#fff", fontSize: 16, fontWeight: "800" },
-
-  ribbon: {
-    backgroundColor: GREEN.pale,
+  /* ========= HEADER ========= */
+  headerWrap: {
+    backgroundColor: GREEN.page,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingTop: 8,
+    paddingBottom: 10,
+  },
+  headerCard: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: GREEN.border,
+    backgroundColor: GREEN.deep,
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    shadowColor: GREEN.ink,
+    shadowOpacity: 0.22,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 6,
+    gap: 10,
   },
-  ribbonText: { color: GREEN.deep, fontSize: 12, fontWeight: "700", flex: 1 },
+  headerIconBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: GREEN.leaf,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.5,
+    borderColor: GREEN.mid,
+  },
+  headerTextWrap: {
+    flex: 1,
+    justifyContent: "center",
+  },
+  headerTitle: {
+    color: "#fff",
+    fontSize: 15,
+    fontWeight: "900",
+    letterSpacing: 0.4,
+  },
+  headerSub: {
+    color: GREEN.mint,
+    fontSize: 10,
+    fontWeight: "600",
+    marginTop: 1,
+    letterSpacing: 0.2,
+  },
+  headerDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: GREEN.mid,
+    marginRight: 4,
+  },
 
-  /* List */
-  listContent: { padding: 14 },
+  /* ========= LIST ========= */
+  listContent: { padding: 14, paddingBottom: 30 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8 },
   emptyText: { color: GREEN.muted, fontSize: 13, fontWeight: "600" },
 
+  /* ========= CARD (REDESIGNED) ========= */
   card: {
-    backgroundColor: "#fff",
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: GREEN.border,
-    padding: 12,
-    marginBottom: 12,
-    shadowColor: GREEN.deep,
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
-  },
-  cardTop: { flexDirection: "row", alignItems: "center" },
-  thumb: {
-    width: 56,
-    height: 72,
-    borderRadius: 8,
-    backgroundColor: GREEN.soft,
-  },
-  name: { fontSize: 14, fontWeight: "800", color: GREEN.text },
-  meta: { fontSize: 11, color: GREEN.muted, marginTop: 2 },
-  cardActions: {
-    marginTop: 10,
     flexDirection: "row",
-    justifyContent: "flex-end",
+    backgroundColor: "#fff",
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: GREEN.border,
+    marginBottom: 14,
+    overflow: "hidden",
+    shadowColor: GREEN.ink,
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
+  cardAccent: {
+    width: 5,
+  },
+  cardInner: {
+    flex: 1,
+    padding: 12,
+  },
+  cardTop: {
+    flexDirection: "row",
     alignItems: "center",
   },
+
+  /* Avatar with ring */
+  avatarRing: {
+    width: 64,
+    height: 80,
+    borderRadius: 14,
+    padding: 2,
+    backgroundColor: GREEN.soft,
+    borderWidth: 1.5,
+    borderColor: GREEN.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  thumb: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 12,
+    backgroundColor: GREEN.soft,
+  },
+
+  name: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: GREEN.text,
+    letterSpacing: 0.2,
+  },
+
+  /* Meta pills row */
+  metaRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    marginTop: 6,
+  },
+  metaPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: GREEN.pale,
+    borderWidth: 1,
+    borderColor: GREEN.border,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 20,
+  },
+  metaPillText: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: GREEN.deep,
+  },
+
+  /* Aadhaar row */
+  aadhaarRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    marginTop: 7,
+  },
+  aadhaarText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: GREEN.muted,
+    letterSpacing: 0.5,
+  },
+
+  /* Divider */
+  cardDivider: {
+    height: 1,
+    backgroundColor: GREEN.soft,
+    marginVertical: 10,
+  },
+
+  /* Footer row */
+  cardFooter: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+
+  /* Vajra ID pill */
+  vajraPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: GREEN.soft,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: GREEN.border,
+  },
+  vajraText: {
+    fontSize: 10,
+    fontWeight: "800",
+    color: GREEN.deep,
+    letterSpacing: 0.3,
+  },
+
+  /* Action button */
   actionBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: 10,
+    shadowColor: GREEN.warning,
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
   },
   actionText: { color: "#fff", fontSize: 12, fontWeight: "800" },
 
+  /* Status pill */
   statusPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: 20,
   },
-  statusText: { fontSize: 11, fontWeight: "800" },
+  statusText: { fontSize: 10, fontWeight: "800" },
 
-  /* Modal */
+  /* ========= MODAL ========= */
   modalBackdrop: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.45)",
