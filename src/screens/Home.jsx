@@ -23,7 +23,7 @@ import {
   GENERATE_CAPTCHA,
   LOGIN_END_POINT,
 } from "../utils/utils";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { login } from "../actions";
 import { useNavigation } from "@react-navigation/native";
 import axios from "axios";
@@ -53,25 +53,35 @@ function Home() {
   const [storedCaptchaId, setStoredCaptchaId] = useState("");
   const [captchaLoading, setCaptchaLoading] = useState(false);
 
+  // NEW: prevents captcha call before environment status is resolved
+  const [statusResolved, setStatusResolved] = useState(false);
+
+
+  const status = useSelector((state) => state.StatusReducer.status);
+
   const devprodstatus = async () => {
     try {
       const res = await axios.get(
-        "https://swapi.dev.nidhi.apcfss.in/apsawmills/api/open/getHarithaStatus"
+        "https://swapi.dev.nidhi.apcfss.in/apsawmills/api/open/getHarithaStatus",
       );
 
-      if (res.status === 200) {
+      if (res.status === 200 && Array.isArray(res.data?.harithaStatus)) {
         const hanuman = res.data.harithaStatus.find(
-          (item) => item.name === "Hanuman"
+          (item) => item.name === "Hanuman",
         );
 
         if (hanuman) {
+          // FIXED: status === true means PROD
           dispatch({
-            type: hanuman.status ? "SHOW_DEV" : "SHOW_PROD",
+            type: hanuman.status ? "SHOW_PROD" : "SHOW_DEV",
           });
         }
       }
     } catch (error) {
       console.error("Error fetching status:", error);
+    } finally {
+      // Resolve regardless so captcha can still fire even if status call fails
+      setStatusResolved(true);
     }
   };
 
@@ -91,114 +101,135 @@ function Home() {
     onSubmit: handleLogin,
   });
 
-  async function handleLogin(values) {
-    const errors = await formik.validateForm();
-    if (Object.keys(errors).length > 0) {
-      formik.setTouched({ username: true, password: true, captcha: true });
-      return;
-    }
+async function handleLogin(values) {
+  const errors = await formik.validateForm();
+  if (Object.keys(errors).length > 0) {
+    formik.setTouched({ username: true, password: true, captcha: true });
+    return;
+  }
 
-    try {
-      setLoading(true);
-      const payload = {
-        username: values.username.trim(),
-        password: btoa(values.password),
-        deptCaptcha: values.captcha.trim(),
-        storedCaptchaId,
-        latitude: null,
-        longitude: null,
-        loginSource: "mobile",
+  try {
+    setLoading(true);
+    const payload = {
+      username: values.username.trim(),
+      password: btoa(values.password),
+      deptCaptcha: values.captcha.trim(),
+      storedCaptchaId,
+      latitude: null,
+      longitude: null,
+      loginSource: "mobile",
+    };
+
+    const response = await commonAPICall(
+      LOGIN_END_POINT,
+      payload,
+      "post",
+      dispatch,
+    );
+
+    if (response.status === 200) {
+      const loginPayload = {
+        isLoggedIn: true,
+        isDefaultPassword: response.data.isDefaultPassword,
+        isProfileUpdated: response.data.isProfileUpdated,
+        officerName: response.data.officerName,
+        mobile: response.data.mobile,
+        parents: response.data.parents,
+        services: response.data.services,
+        roleId: response.data.roleId,
+        userId: response.data.userId,
+        username: response.data.username,
+        token: response.data.token,
+        roleName: response.data.roleName,
+        photoPath: response.data.photoPath,
+        lastLoginTime: response.data.lastLoginTime,
+        uuid: response.data.uuid,
+        lastLogoutTime: response.data.lastLogoutTime,
+        lastFailureAttemptTime: response.data.lastFailureAttemptTime,
+        passwordSinceUpdated: response.data.passwordSinceUpdated,
+        latitude: response.data.latitude,
+        longitude: response.data.longitude,
+        loginLocation: response.data.location,
       };
 
-      const response = await commonAPICall(
-        LOGIN_END_POINT,
-        payload,
-        "post",
-        dispatch
-      );
-      if (response.status === 200) {
-        const loginPayload = {
-          isLoggedIn: true,
-          isDefaultPassword: response.data.isDefaultPassword,
-          isProfileUpdated: response.data.isProfileUpdated,
-          officerName: response.data.officerName,
-          mobile: response.data.mobile,
-          parents: response.data.parents,
-          services: response.data.services,
-          roleId: response.data.roleId,
-          userId: response.data.userId,
-          username: response.data.username,
-          token: response.data.token,
-          roleName: response.data.roleName,
-          photoPath: response.data.photoPath,
-          lastLoginTime: response.data.lastLoginTime,
-          uuid: response.data.uuid,
-          lastLogoutTime: response.data.lastLogoutTime,
-          lastFailureAttemptTime: response.data.lastFailureAttemptTime,
-          passwordSinceUpdated: response.data.passwordSinceUpdated,
-          latitude: response.data.latitude,
-          longitude: response.data.longitude,
-          loginLocation: response.data.location,
-        };
+      dispatch(login(loginPayload));
 
-        dispatch(login(loginPayload));
-
-        const currentTime = new Date().getHours();
-        const welcomeMsg =
-          currentTime >= 5 && currentTime < 12
-            ? "Good morning! Welcome to Marine Discharge"
-            : currentTime >= 12 && currentTime < 18
+      const currentTime = new Date().getHours();
+      const welcomeMsg =
+        currentTime >= 5 && currentTime < 12
+          ? "Good morning! Welcome to Marine Discharge"
+          : currentTime >= 12 && currentTime < 18
             ? "Good afternoon! Welcome to Marine Discharge"
             : "Good evening! Welcome to Marine Discharge";
 
-        showSuccessToast(welcomeMsg);
-        navigation.navigate("HomeScreen");
-      }
-    } catch (error) {
-      if (error.response) {
-        setCaptchaImage(error.response?.data?.captcha || "");
-        setStoredCaptchaId(error.response?.data?.captchaId || "");
-        showErrorToast(
-          error.response?.data?.message || "Please enter valid credentials"
-        );
-      } else {
-        showErrorToast(error.message || "Something went wrong");
-      }
-    } finally {
-      setLoading(false);
+      showSuccessToast(welcomeMsg);
+      navigation.navigate("HomeScreen");
+    } else {
+      // Non-200 (wrong password / wrong captcha / server error)
+      await resetCredentialsAndCaptcha();
     }
+  } catch (error) {
+    // commonAPICall swallows errors and returns {status: 9999} on network
+    // failures, so we mostly land in the `else` branch above. But if the
+    // error still bubbles up, handle it here too.
+    if (error?.response) {
+      showErrorToast(
+        error.response?.data?.message || "Please enter valid credentials",
+      );
+    } else {
+      showErrorToast(error?.message || "Something went wrong");
+    }
+    await resetCredentialsAndCaptcha();
+  } finally {
+    setLoading(false);
   }
+}
 
-  const generateCaptcha = async () => {
-    try {
-      setCaptchaLoading(true);
-      const response = await commonAPICall(
-        GENERATE_CAPTCHA,
-        {},
-        "get",
-        dispatch
-      );
-      setCaptchaImage(response?.data?.captcha || "");
-      setStoredCaptchaId(response?.data?.captchaId || "");
-    } catch (error) {
-      console.log(
-        "CAPTCHA ERROR RESPONSE:",
-        JSON.stringify(error?.response?.data, null, 2)
-      );
-      setCaptchaImage("");
-      setStoredCaptchaId("");
-    } finally {
-      setCaptchaLoading(false);
-    }
-  };
+/**
+ * Clears password + captcha fields and fetches a fresh captcha.
+ * Call this after ANY failed login attempt.
+ */
+const resetCredentialsAndCaptcha = async () => {
+  formik.setFieldValue("password", "");
+  formik.setFieldValue("captcha", "");
+  formik.setFieldTouched("password", false);
+  formik.setFieldTouched("captcha", false);
+  await generateCaptcha();
+};
 
+const generateCaptcha = async () => {
+  try {
+    setCaptchaLoading(true);
+    const response = await commonAPICall(
+      GENERATE_CAPTCHA,
+      {},
+      "get",
+      dispatch,
+    );
+    setCaptchaImage(response?.data?.captcha || "");
+    setStoredCaptchaId(response?.data?.captchaId || "");
+  } catch (error) {
+    console.log(
+      "CAPTCHA ERROR RESPONSE:",
+      JSON.stringify(error?.response?.data, null, 2),
+    );
+    setCaptchaImage("");
+    setStoredCaptchaId("");
+  } finally {
+    setCaptchaLoading(false);
+  }
+};
+
+  // FIXED: wait for status resolution before hitting the API
   useEffect(() => {
-    generateCaptcha();
-  }, []);
+    if (statusResolved) {
+      generateCaptcha();
+    }
+  }, [statusResolved]);
 
   const callHelpline = () => {
     Linking.openURL(HELPLINE_TEL).catch(() =>
-      showErrorToast("Unable to open the dialer")
+      showErrorToast("Unable to open the dialer"),
     );
   };
 
@@ -358,42 +389,38 @@ function Home() {
               <Ionicons name="arrow-forward" size={22} color="#FFFFFF" />
             </TouchableOpacity>
 
-            {/* ---------- Navigation buttons under SIGN IN ---------- */}
+            {/* Navigation buttons */}
             <View style={styles.divider}>
               <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>or continue without login</Text>
+              <Text style={styles.dividerText}>
+                or continue without login
+              </Text>
               <View style={styles.dividerLine} />
             </View>
 
             <View style={styles.navRow}>
-  <TouchableOpacity
-    style={styles.navBtn}
-    activeOpacity={0.85}
-    onPress={() => navigation.navigate("VolunteerRegistration")}
-  >
-  
+              <TouchableOpacity
+                style={styles.navBtn}
+                activeOpacity={0.85}
+                onPress={() => navigation.navigate("VolunteerRegistration")}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.navTitle}>Volunteer Registration</Text>
+                </View>
+              </TouchableOpacity>
 
-    <View style={{ flex: 1 }}>
-      <Text style={styles.navTitle}>Volunteer Registration</Text>
-    </View>
+              <TouchableOpacity
+                style={styles.navBtn}
+                activeOpacity={0.85}
+                onPress={() => navigation.navigate("IncidentReporting")}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.navTitle}>Incident Reporting</Text>
+                </View>
+              </TouchableOpacity>
+            </View>
 
-  </TouchableOpacity>
-
-  <TouchableOpacity
-    style={styles.navBtn}
-    activeOpacity={0.85}
-    onPress={() => navigation.navigate("IncidentReporting")}
-  >
-  
-
-    <View style={{ flex: 1 }}>
-      <Text style={styles.navTitle}>Incident Reporting</Text>
-    </View>
-
-  </TouchableOpacity>
-</View>
-
-            {/* ---------- Helpline ---------- */}
+            {/* Helpline */}
             <TouchableOpacity
               style={styles.helpline}
               activeOpacity={0.85}
@@ -408,6 +435,9 @@ function Home() {
               </View>
               <Text style={styles.helplineCall}>Call</Text>
             </TouchableOpacity>
+            <Text style={{ color: "green", fontSize: 15, fontWeight: "bold",textAlign:"center",marginTop:"10" }}>
+  {!status ? "Dev" : "Prod"}
+</Text>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -513,19 +543,13 @@ const styles = StyleSheet.create({
     marginTop: 5,
     marginLeft: 5,
   },
-
-  /* ---------- Divider + nav buttons ---------- */
   divider: {
     flexDirection: "row",
     alignItems: "center",
     marginVertical: 18,
     gap: 10,
   },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: "#CBD5D1",
-  },
+  dividerLine: { flex: 1, height: 1, backgroundColor: "#CBD5D1" },
   dividerText: {
     fontSize: 11,
     color: "#64748B",
@@ -534,41 +558,23 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   navBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: "#CBD5D1",
+    flex: 1,
+    backgroundColor: "#fff",
+    borderRadius: 10,
     paddingVertical: 12,
-    paddingHorizontal: 14,
-    elevation: 2,
-    shadowColor: "#14532D",
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-  },
-  navIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    alignItems: "center",
+    paddingHorizontal: 10,
+    minHeight: 55,
     justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: GREEN.border,
   },
   navTitle: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: "800",
-    color: "#0F3D14",
+    color: GREEN.text,
+    textAlign: "center",
   },
-  navSub: {
-    fontSize: 11,
-    color: "#5B7A5E",
-    marginTop: 2,
-    fontWeight: "600",
-  },
-
-  /* ---------- Helpline ---------- */
   helpline: {
     flexDirection: "row",
     alignItems: "center",
@@ -589,11 +595,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  helplineLabel: {
-    fontSize: 11,
-    color: GREEN.muted,
-    fontWeight: "700",
-  },
+  helplineLabel: { fontSize: 11, color: GREEN.muted, fontWeight: "700" },
   helplineNumber: {
     fontSize: 16,
     color: GREEN.deep,
@@ -611,45 +613,5 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: "hidden",
   },
-navIcon: {
-  width: 42,
-  height: 42,
-  borderRadius: 12,
-  alignItems: "center",
-  justifyContent: "center",
-},
-
-
-
-navSub: {
-  fontSize: 10,
-  color: GREEN.muted,
-  marginTop: 4,
-},
-
-navRow: {
-  flexDirection: "row",
-  gap: 10,
-  alignItems: "stretch",
-},
-
-navBtn: {
-  flex: 1,
-  backgroundColor: "#fff",
-  borderRadius: 10,
-  paddingVertical: 12,
-  paddingHorizontal: 10,
-  minHeight: 55,
-  justifyContent: "center",
-  alignItems: "center",
-  borderWidth: 1,
-  borderColor: GREEN.border,
-},
-
-navTitle: {
-  fontSize: 12,
-  fontWeight: "800",
-  color: GREEN.text,
-  textAlign: "center",
-},
+  navRow: { flexDirection: "row", gap: 10, alignItems: "stretch" },
 });
