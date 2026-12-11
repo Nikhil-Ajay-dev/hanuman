@@ -208,7 +208,7 @@ function VolunteerIncidentsReport({ navigation }) {
     (s) => s.LoginReducer.userId || s.LoginReducer.uuid,
   );
 
-  const endpoint = (id) => `${ANIMALINCIDENTREPORTS}${id}&userId=${loginstate}`;
+  const endpoint = (id) => `${ANIMALINCIDENTREPORTS}${id}`;
 
   const getdetailsVoluntter = async (id, isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
