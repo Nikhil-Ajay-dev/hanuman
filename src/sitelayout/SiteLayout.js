@@ -488,7 +488,7 @@ const filteredParents = useMemo(() => {
         <View style={styles.sidebarContainer}>
           <View style={styles.sidebarHeader}>
             {/* <Image source={labour_logo} style={styles.sidebarLogo} /> */}
-            <Text style={styles.sidebarHeaderTitle}>HANUMAN</Text>
+            <Text style={styles.sidebarHeaderTitle}>H.A.N.U.M.A.N</Text>
             <TouchableOpacity
               style={styles.sidebarCloseBtn}
               onPress={() => setSidebarVisible(false)}
