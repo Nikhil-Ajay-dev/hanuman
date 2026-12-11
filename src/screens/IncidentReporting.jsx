@@ -53,6 +53,8 @@ const GREEN = {
   warning: "#EF6C00",
   success: "#2E7D32",
   blue: "#1565C0",
+  mint: "#A5D6A7",
+  ink: "#0F3D14",
 };
 
 const { width: SCREEN_W } = Dimensions.get("window");
@@ -136,6 +138,7 @@ const IncidentReporting = ({ navigation }) => {
   const otpInputRefs = useRef([]);
   const [mandals, setMandals] = useState([]);
   const [villages, setVillages] = useState([]);
+
   /* ---------- Validation ---------- */
   const validationSchema = Yup.object().shape({
     district: Yup.string().required("District is required"),
@@ -427,27 +430,28 @@ const IncidentReporting = ({ navigation }) => {
      ========================================================== */
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backBtn}
-          onPress={() => navigation?.goBack?.()}
-        >
-          <Ionicons name="chevron-back" size={22} color="#fff" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1}>
-          Multi Species Incident Reporting
-        </Text>
-        <View style={{ width: 32 }} />
-      </View>
+      {/* ---- CARD-STYLE HEADER ---- */}
+      <View style={styles.headerWrap}>
+        <View style={styles.headerCard}>
+          <TouchableOpacity
+            style={styles.headerIconBadge}
+            onPress={() => navigation?.goBack?.()}
+            activeOpacity={0.85}
+          >
+            <Ionicons name="chevron-back" size={20} color="#fff" />
+          </TouchableOpacity>
 
-      <View style={styles.ribbon}>
-        <Ionicons
-          name="information-circle-outline"
-          size={16}
-          color={GREEN.deep}
-        />
-        <Text style={styles.ribbonText}>{CONTEXT_HEADING}</Text>
+          <View style={styles.headerTextWrap}>
+            <Text style={styles.headerTitle} numberOfLines={1}>
+              Incident Reporting
+            </Text>
+            <Text style={styles.headerSub} numberOfLines={1}>
+              {CONTEXT_HEADING}
+            </Text>
+          </View>
+
+          <View style={styles.headerDot} />
+        </View>
       </View>
 
       <FormikProvider value={incidentFormik}>
@@ -684,11 +688,11 @@ const IncidentReporting = ({ navigation }) => {
                         onPress={() =>
                           ImageBucketRN(
                             incidentFormik,
-                            "APFD/CAMPA/incident-photos/", // same path as web
-                            `incidentPhotos[${index}]`, // same field name
-                            20971520, // 20 MB
-                            "all", // camera / gallery / files
-                            dispatch, // required by util
+                            "APFD/CAMPA/incident-photos/",
+                            `incidentPhotos[${index}]`,
+                            20971520,
+                            "all",
+                            dispatch,
                           )
                         }
                       >
@@ -735,9 +739,6 @@ const IncidentReporting = ({ navigation }) => {
                 </View>
               )}
             </FieldArray>
-
-            {/* ---------- Section: Address ---------- */}
-            <SectionHeader icon="location-outline" title="Address Details" />
 
             {/* ---------- Section: Address ---------- */}
             <SectionHeader icon="location-outline" title="Address Details" />
@@ -976,7 +977,7 @@ const IncidentReporting = ({ navigation }) => {
         transparent
         onRequestClose={() => setShowValidationModal(false)}
       >
-        <View style={styles.modalOverlay}>
+        <View style={styles.validationOverlay}>
           <View style={styles.validationCard}>
             <View style={styles.validationHeader}>
               <Ionicons name="alert-circle" size={20} color={GREEN.warning} />
@@ -1082,7 +1083,9 @@ export default IncidentReporting;
 function SectionHeader({ icon, title }) {
   return (
     <View style={styles.sectionHeader}>
-      <Ionicons name={icon} size={16} color="#fff" />
+      <View style={styles.sectionHeaderIcon}>
+        <Ionicons name={icon} size={14} color="#fff" />
+      </View>
       <Text style={styles.sectionHeaderText}>{title}</Text>
     </View>
   );
@@ -1110,63 +1113,110 @@ function SelectRow({ value, onPress }) {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: GREEN.page },
 
-  header: {
-    backgroundColor: GREEN.deep,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
+  /* ========= NEW CARD HEADER ========= */
+  headerWrap: {
+    backgroundColor: GREEN.page,
+    paddingHorizontal: 14,
+    paddingTop: 8,
+    paddingBottom: 10,
+  },
+  headerCard: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    backgroundColor: GREEN.deep,
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    shadowColor: GREEN.ink,
+    shadowOpacity: 0.22,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 6,
+    gap: 10,
   },
-  backBtn: { padding: 6 },
+  headerIconBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: GREEN.leaf,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.5,
+    borderColor: GREEN.mid,
+  },
+  headerTextWrap: {
+    flex: 1,
+    justifyContent: "center",
+  },
   headerTitle: {
     color: "#fff",
     fontSize: 15,
-    fontWeight: "800",
-    flex: 1,
-    textAlign: "center",
+    fontWeight: "900",
+    letterSpacing: 0.4,
+  },
+  headerSub: {
+    color: GREEN.mint,
+    fontSize: 10,
+    fontWeight: "600",
+    marginTop: 1,
+    letterSpacing: 0.2,
+  },
+  headerDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: GREEN.mid,
+    marginRight: 4,
   },
 
-  ribbon: {
-    backgroundColor: GREEN.pale,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: GREEN.border,
-  },
-  ribbonText: { color: GREEN.deep, fontSize: 12, fontWeight: "700", flex: 1 },
-
+  /* ========= BODY ========= */
   body: { flex: 1, backgroundColor: GREEN.page },
-  bodyContent: { padding: 14 },
+  bodyContent: { padding: 14, paddingBottom: 40 },
 
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
     backgroundColor: GREEN.leaf,
-    borderRadius: 10,
-    paddingHorizontal: 12,
+    borderRadius: 12,
+    paddingHorizontal: 10,
     paddingVertical: 10,
-    marginTop: 8,
+    marginTop: 12,
     marginBottom: 12,
+    shadowColor: GREEN.ink,
+    shadowOpacity: 0.12,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 3,
   },
-  sectionHeaderText: { color: "#fff", fontWeight: "800", fontSize: 13 },
+  sectionHeaderIcon: {
+    width: 24,
+    height: 24,
+    borderRadius: 8,
+    backgroundColor: "rgba(255,255,255,0.18)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  sectionHeaderText: {
+    color: "#fff",
+    fontWeight: "900",
+    fontSize: 13,
+    letterSpacing: 0.3,
+  },
 
   fieldLabel: {
     fontSize: 12,
     fontWeight: "800",
     color: GREEN.text,
     marginBottom: 6,
+    letterSpacing: 0.2,
   },
   input: {
     borderWidth: 1.5,
     borderColor: GREEN.border,
-    borderRadius: 10,
+    borderRadius: 12,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 11,
     fontSize: 13,
     color: GREEN.text,
     backgroundColor: "#fff",
@@ -1177,7 +1227,7 @@ const styles = StyleSheet.create({
     color: GREEN.danger,
     fontSize: 11,
     marginTop: 4,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   charCount: {
     fontSize: 10,
@@ -1189,19 +1239,21 @@ const styles = StyleSheet.create({
   loadingRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   loadingText: { fontSize: 12, color: GREEN.muted },
 
+  /* ========= SELECT ROW ========= */
   selectRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     borderWidth: 1.5,
     borderColor: GREEN.border,
-    borderRadius: 10,
+    borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 12,
     backgroundColor: "#fff",
   },
   selectRowText: { fontSize: 13, color: GREEN.text, flex: 1 },
 
+  /* ========= PHOTO ========= */
   photoRow: {
     flexDirection: "row",
     gap: 8,
@@ -1216,13 +1268,18 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: GREEN.leaf,
     paddingVertical: 12,
-    borderRadius: 10,
+    borderRadius: 12,
+    shadowColor: GREEN.ink,
+    shadowOpacity: 0.18,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
   },
   photoBtnText: { color: "#fff", fontSize: 12, fontWeight: "800" },
   photoPreview: {
     width: 52,
     height: 52,
-    borderRadius: 8,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: GREEN.border,
   },
@@ -1239,14 +1296,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
     alignSelf: "flex-start",
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 20,
     backgroundColor: GREEN.leaf,
     marginTop: 4,
+    shadowColor: GREEN.ink,
+    shadowOpacity: 0.18,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
   },
   addBtnText: { color: "#fff", fontWeight: "800", fontSize: 12 },
 
+  /* ========= SUBMIT ========= */
   submitBtn: {
     marginTop: 20,
     flexDirection: "row",
@@ -1254,24 +1317,46 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     backgroundColor: GREEN.leaf,
-    paddingVertical: 14,
-    borderRadius: 12,
+    paddingVertical: 15,
+    borderRadius: 14,
+    shadowColor: GREEN.ink,
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 5,
   },
-  submitBtnText: { color: "#fff", fontSize: 14, fontWeight: "800" },
+  submitBtnText: {
+    color: "#fff",
+    fontSize: 14,
+    fontWeight: "900",
+    letterSpacing: 0.3,
+  },
 
-  /* Modals */
+  /* ========= MODALS ========= */
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "flex-end",
     padding: 0,
   },
+  validationOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
   pickerCard: {
     backgroundColor: "#fff",
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
     padding: 16,
     maxHeight: "80%",
+    shadowColor: GREEN.ink,
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: -4 },
+    elevation: 10,
   },
   modalHeader: {
     flexDirection: "row",
@@ -1279,8 +1364,14 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 12,
   },
-  modalTitle: { fontSize: 16, fontWeight: "800", color: GREEN.text },
+  modalTitle: {
+    fontSize: 16,
+    fontWeight: "900",
+    color: GREEN.text,
+    letterSpacing: 0.3,
+  },
 
+  /* ========= PICKER ROW ========= */
   pickerRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -1290,15 +1381,25 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#EEF2F7",
   },
-  pickerRowActive: { backgroundColor: GREEN.soft, borderRadius: 8 },
+  pickerRowActive: {
+    backgroundColor: GREEN.soft,
+    borderRadius: 10,
+  },
   pickerRowText: { fontSize: 13, color: GREEN.text, fontWeight: "600" },
   pickerRowTextActive: { color: GREEN.leaf, fontWeight: "800" },
 
+  /* ========= VALIDATION ========= */
   validationCard: {
     backgroundColor: "#fff",
-    borderRadius: 16,
+    borderRadius: 18,
     padding: 18,
     margin: 20,
+    width: SCREEN_W - 40,
+    shadowColor: GREEN.ink,
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 8,
   },
   validationHeader: {
     flexDirection: "row",
@@ -1311,17 +1412,23 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     gap: 8,
     backgroundColor: "#FDECEA",
-    borderRadius: 8,
+    borderRadius: 10,
     padding: 10,
     marginBottom: 8,
   },
   validationText: { flex: 1, fontSize: 12, color: GREEN.text },
 
+  /* ========= OTP ========= */
   otpCard: {
     backgroundColor: "#fff",
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
     padding: 18,
+    shadowColor: GREEN.ink,
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: -4 },
+    elevation: 10,
   },
   modalSub: {
     fontSize: 12,
@@ -1341,7 +1448,7 @@ const styles = StyleSheet.create({
     height: 52,
     borderWidth: 1.5,
     borderColor: GREEN.border,
-    borderRadius: 10,
+    borderRadius: 12,
     textAlign: "center",
     fontSize: 20,
     fontWeight: "800",
@@ -1351,16 +1458,21 @@ const styles = StyleSheet.create({
 
   modalPrimaryBtn: {
     backgroundColor: GREEN.leaf,
-    paddingVertical: 12,
-    borderRadius: 10,
+    paddingVertical: 13,
+    borderRadius: 12,
     alignItems: "center",
     marginTop: 6,
+    shadowColor: GREEN.ink,
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 3,
   },
-  modalPrimaryBtnText: { color: "#fff", fontWeight: "800", fontSize: 13 },
+  modalPrimaryBtnText: { color: "#fff", fontWeight: "900", fontSize: 13 },
   modalSecondaryBtn: {
     backgroundColor: "#E2E8F0",
-    paddingVertical: 12,
-    borderRadius: 10,
+    paddingVertical: 13,
+    borderRadius: 12,
     alignItems: "center",
     marginTop: 8,
   },
@@ -1368,7 +1480,7 @@ const styles = StyleSheet.create({
   pickerWrap: {
     borderWidth: 1.5,
     borderColor: GREEN.border,
-    borderRadius: 10,
+    borderRadius: 12,
     backgroundColor: "#fff",
     overflow: "hidden",
   },
