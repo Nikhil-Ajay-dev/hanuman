@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import {
   View,
   Text,
@@ -22,7 +22,13 @@ import { FormikProvider, useFormik, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { useDispatch } from "react-redux";
 import { hideModal } from "../actions";
-import { commonAPICall, CONTEXT_HEADING, IMG_DOWNLOAD_URL, VERIFYVOLUNTEER, VOLUNTEERGET } from "../utils/utils";
+import {
+  commonAPICall,
+  CONTEXT_HEADING,
+  IMG_DOWNLOAD_URL,
+  VERIFYVOLUNTEER,
+  VOLUNTEERGET,
+} from "../utils/utils";
 
 /* ---------- Theme ---------- */
 const GREEN = {
@@ -41,6 +47,8 @@ const GREEN = {
   mint: "#A5D6A7",
   ink: "#0F3D14",
 };
+
+const PAGE_SIZE = 15;
 
 /* ---------- Small helpers ---------- */
 function DetailRow({ label, value }) {
@@ -115,6 +123,7 @@ function VolunteerRegistrationVerification({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
   const [showVerificationModal, setShowVerificationModal] = useState(false);
   const [selectedVolunteer, setSelectedVolunteer] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
 
   /* ---------- API ---------- */
   const getdetailsVoluntter = useCallback(async (isRefresh = false) => {
@@ -125,6 +134,7 @@ function VolunteerRegistrationVerification({ navigation }) {
       if (response.status === 200) {
         const d = response.data.Volunteer_Registration_Details;
         setData(Array.isArray(d) ? d : []);
+        setCurrentPage(1); // reset to first page on refresh
       }
     } catch (e) {
       console.warn("getdetailsVoluntter error", e);
@@ -137,6 +147,39 @@ function VolunteerRegistrationVerification({ navigation }) {
   useEffect(() => {
     getdetailsVoluntter();
   }, [getdetailsVoluntter]);
+
+  /* ---------- Pagination ---------- */
+  const totalPages = Math.max(1, Math.ceil(data.length / PAGE_SIZE));
+
+  const paginatedData = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return data.slice(start, start + PAGE_SIZE);
+  }, [data, currentPage]);
+
+  const startIndex = data.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
+  const endIndex = Math.min(currentPage * PAGE_SIZE, data.length);
+
+  const goToPage = (page) => {
+    const clamped = Math.min(Math.max(1, page), totalPages);
+    setCurrentPage(clamped);
+  };
+
+  /* 3-number window keeps the row compact */
+  const pageWindow = useMemo(() => {
+    const windowSize = 3;
+    if (totalPages <= windowSize) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    let start = Math.max(1, currentPage - Math.floor(windowSize / 2));
+    let end = start + windowSize - 1;
+    if (end > totalPages) {
+      end = totalPages;
+      start = end - windowSize + 1;
+    }
+    const pages = [];
+    for (let i = start; i <= end; i++) pages.push(i);
+    return pages;
+  }, [currentPage, totalPages]);
 
   /* ---------- Form ---------- */
   const validationSchema = Yup.object({
@@ -159,7 +202,12 @@ function VolunteerRegistrationVerification({ navigation }) {
       vajraId: selectedVolunteer.vajraid || selectedVolunteer.vajraId,
     };
     try {
-      const response = await commonAPICall(VERIFYVOLUNTEER, payload, "post", dispatch);
+      const response = await commonAPICall(
+        VERIFYVOLUNTEER,
+        payload,
+        "post",
+        dispatch,
+      );
       if (response.status === 200) {
         closeModal();
         getdetailsVoluntter();
@@ -267,14 +315,8 @@ function VolunteerRegistrationVerification({ navigation }) {
               </View>
 
               <View style={styles.aadhaarRow}>
-                <Ionicons
-                  name="card-outline"
-                  size={13}
-                  color={GREEN.muted}
-                />
-                <Text style={styles.aadhaarText}>
-                  {item.aadhaar || "—"}
-                </Text>
+                <Ionicons name="card-outline" size={13} color={GREEN.muted} />
+                <Text style={styles.aadhaarText}>{item.aadhaar || "—"}</Text>
               </View>
             </View>
           </View>
@@ -299,10 +341,7 @@ function VolunteerRegistrationVerification({ navigation }) {
 
             {isPending ? (
               <TouchableOpacity
-                style={[
-                  styles.actionBtn,
-                  { backgroundColor: GREEN.warning },
-                ]}
+                style={[styles.actionBtn, { backgroundColor: GREEN.warning }]}
                 onPress={() => openVerify(item)}
                 activeOpacity={0.85}
               >
@@ -317,6 +356,105 @@ function VolunteerRegistrationVerification({ navigation }) {
               <StatusPill status={item.verification_status} />
             )}
           </View>
+        </View>
+      </View>
+    );
+  };
+
+  /* ---------- Pagination (single row) ---------- */
+  const renderPagination = () => {
+    if (data.length <= PAGE_SIZE) return null;
+
+    const canPrev = currentPage > 1;
+    const canNext = currentPage < totalPages;
+
+    return (
+      <View style={styles.paginationWrap}>
+        <View style={styles.paginationRow}>
+          {/* Prev */}
+          <TouchableOpacity
+            style={[styles.pageNavBtn, !canPrev && styles.pageNavBtnDisabled]}
+            disabled={!canPrev}
+            onPress={() => goToPage(currentPage - 1)}
+            activeOpacity={0.8}
+          >
+            <Ionicons
+              name="chevron-back"
+              size={14}
+              color={canPrev ? "#fff" : GREEN.muted}
+            />
+          </TouchableOpacity>
+
+          {/* Info */}
+          <Text style={styles.paginationInfo} numberOfLines={1}>
+            {startIndex}–{endIndex} of {data.length}
+          </Text>
+
+          {/* Page chips */}
+          <View style={styles.pageNumbersRow}>
+            {pageWindow[0] > 1 && (
+              <>
+                <TouchableOpacity
+                  style={styles.pageBtn}
+                  onPress={() => goToPage(1)}
+                >
+                  <Text style={styles.pageBtnText}>1</Text>
+                </TouchableOpacity>
+                {pageWindow[0] > 2 && (
+                  <Text style={styles.pageEllipsis}>…</Text>
+                )}
+              </>
+            )}
+
+            {pageWindow.map((p) => {
+              const active = p === currentPage;
+              return (
+                <TouchableOpacity
+                  key={p}
+                  style={[styles.pageBtn, active && styles.pageBtnActive]}
+                  onPress={() => goToPage(p)}
+                  activeOpacity={0.85}
+                >
+                  <Text
+                    style={[
+                      styles.pageBtnText,
+                      active && styles.pageBtnTextActive,
+                    ]}
+                  >
+                    {p}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+
+            {pageWindow[pageWindow.length - 1] < totalPages && (
+              <>
+                {pageWindow[pageWindow.length - 1] < totalPages - 1 && (
+                  <Text style={styles.pageEllipsis}>…</Text>
+                )}
+                <TouchableOpacity
+                  style={styles.pageBtn}
+                  onPress={() => goToPage(totalPages)}
+                >
+                  <Text style={styles.pageBtnText}>{totalPages}</Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+
+          {/* Next */}
+          <TouchableOpacity
+            style={[styles.pageNavBtn, !canNext && styles.pageNavBtnDisabled]}
+            disabled={!canNext}
+            onPress={() => goToPage(currentPage + 1)}
+            activeOpacity={0.8}
+          >
+            <Ionicons
+              name="chevron-forward"
+              size={14}
+              color={canNext ? "#fff" : GREEN.muted}
+            />
+          </TouchableOpacity>
         </View>
       </View>
     );
@@ -356,10 +494,11 @@ function VolunteerRegistrationVerification({ navigation }) {
         </View>
       ) : (
         <FlatList
-          data={data}
-          keyExtractor={(_, i) => String(i)}
+          data={paginatedData}
+          keyExtractor={(_, i) => String((currentPage - 1) * PAGE_SIZE + i)}
           renderItem={renderItem}
           contentContainerStyle={styles.listContent}
+          ListFooterComponent={renderPagination}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -556,7 +695,10 @@ function VolunteerRegistrationVerification({ navigation }) {
                           options={[
                             { label: "Excellent", value: "EXCELLENT" },
                             { label: "Satisfactory", value: "SATISFIED" },
-                            { label: "Not Satisfactory", value: "NOT SATISFIED" },
+                            {
+                              label: "Not Satisfactory",
+                              value: "NOT SATISFIED",
+                            },
                           ]}
                           value={formik.values.communityRating}
                           onChange={(v) =>
@@ -655,10 +797,7 @@ function Chip({ label, on }) {
         color={on ? GREEN.success : GREEN.danger}
       />
       <Text
-        style={[
-          styles.chipText,
-          { color: on ? GREEN.success : GREEN.danger },
-        ]}
+        style={[styles.chipText, { color: on ? GREEN.success : GREEN.danger }]}
       >
         {label}
       </Text>
@@ -733,7 +872,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8 },
   emptyText: { color: GREEN.muted, fontSize: 13, fontWeight: "600" },
 
-  /* ========= CARD (REDESIGNED) ========= */
+  /* ========= CARD ========= */
   card: {
     flexDirection: "row",
     backgroundColor: "#fff",
@@ -760,7 +899,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  /* Avatar with ring */
   avatarRing: {
     width: 64,
     height: 80,
@@ -786,7 +924,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
 
-  /* Meta pills row */
   metaRow: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -810,7 +947,6 @@ const styles = StyleSheet.create({
     color: GREEN.deep,
   },
 
-  /* Aadhaar row */
   aadhaarRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -824,21 +960,18 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
 
-  /* Divider */
   cardDivider: {
     height: 1,
     backgroundColor: GREEN.soft,
     marginVertical: 10,
   },
 
-  /* Footer row */
   cardFooter: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
 
-  /* Vajra ID pill */
   vajraPill: {
     flexDirection: "row",
     alignItems: "center",
@@ -857,7 +990,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
 
-  /* Action button */
   actionBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -873,7 +1005,6 @@ const styles = StyleSheet.create({
   },
   actionText: { color: "#fff", fontSize: 12, fontWeight: "800" },
 
-  /* Status pill */
   statusPill: {
     flexDirection: "row",
     alignItems: "center",
@@ -883,6 +1014,87 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   statusText: { fontSize: 10, fontWeight: "800" },
+
+  /* ========= PAGINATION (single row) ========= */
+  paginationWrap: {
+    marginTop: 6,
+    marginBottom: 4,
+  },
+  paginationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 6,
+  },
+  paginationInfo: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: GREEN.muted,
+    letterSpacing: 0.1,
+    flexShrink: 1,
+  },
+  pageNumbersRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    flex: 1,
+  },
+  pageNavBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: GREEN.leaf,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: GREEN.ink,
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  pageNavBtnDisabled: {
+    backgroundColor: "#E2E8F0",
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  pageNavText: {
+    color: "#fff",
+    fontSize: 10,
+    fontWeight: "800",
+  },
+  pageBtn: {
+    minWidth: 28,
+    height: 28,
+    paddingHorizontal: 4,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: GREEN.border,
+    backgroundColor: "#fff",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pageBtnActive: {
+    backgroundColor: GREEN.deep,
+    borderColor: GREEN.deep,
+    shadowColor: GREEN.ink,
+    shadowOpacity: 0.25,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
+  },
+  pageBtnText: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: GREEN.deep,
+  },
+  pageBtnTextActive: { color: "#fff" },
+  pageEllipsis: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: GREEN.muted,
+    paddingHorizontal: 1,
+  },
 
   /* ========= MODAL ========= */
   modalBackdrop: {
@@ -1003,7 +1215,12 @@ const styles = StyleSheet.create({
     minHeight: 90,
     backgroundColor: "#fff",
   },
-  errorText: { color: GREEN.danger, fontSize: 11, marginTop: 4, fontWeight: "600" },
+  errorText: {
+    color: GREEN.danger,
+    fontSize: 11,
+    marginTop: 4,
+    fontWeight: "600",
+  },
 
   /* Footer */
   modalFooter: {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import {
   View,
   Text,
@@ -90,6 +90,7 @@ const CATEGORIES = [
   },
 ];
 
+const PAGE_SIZE = 15;
 const { width: SCREEN_W } = Dimensions.get("window");
 
 /* ---------- Helpers ---------- */
@@ -196,6 +197,7 @@ function VolunteerIncidentsReport({ navigation }) {
   const [activeCategory, setActiveCategory] = useState(null);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const [row, setRow] = useState({});
   const [showResolveModal, setShowResolveModal] = useState(false);
@@ -223,12 +225,15 @@ function VolunteerIncidentsReport({ navigation }) {
           response.data?.data ??
           [];
         setData(Array.isArray(result) ? result : []);
+        setCurrentPage(1); // reset to first page on fetch/refresh
       } else {
         setData([]);
+        setCurrentPage(1);
       }
     } catch (error) {
       console.warn("Incident API Error:", error?.message || error);
       setData([]);
+      setCurrentPage(1);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -255,15 +260,50 @@ function VolunteerIncidentsReport({ navigation }) {
     getResolutionTypes();
   }, []);
 
+  /* ---------- Pagination ---------- */
+  const totalPages = Math.max(1, Math.ceil(data.length / PAGE_SIZE));
+
+  const paginatedData = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return data.slice(start, start + PAGE_SIZE);
+  }, [data, currentPage]);
+
+  const startIndex = data.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
+  const endIndex = Math.min(currentPage * PAGE_SIZE, data.length);
+
+  const goToPage = (page) => {
+    const clamped = Math.min(Math.max(1, page), totalPages);
+    setCurrentPage(clamped);
+  };
+
+  /* 3-number window keeps the row compact */
+  const pageWindow = useMemo(() => {
+    const windowSize = 3;
+    if (totalPages <= windowSize) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    let start = Math.max(1, currentPage - Math.floor(windowSize / 2));
+    let end = start + windowSize - 1;
+    if (end > totalPages) {
+      end = totalPages;
+      start = end - windowSize + 1;
+    }
+    const pages = [];
+    for (let i = start; i <= end; i++) pages.push(i);
+    return pages;
+  }, [currentPage, totalPages]);
+
   const openCategory = (category) => {
     setActiveCategory(category);
     setData([]);
+    setCurrentPage(1);
     getdetailsVoluntter(category.id);
   };
 
   const goBackToCategories = () => {
     setActiveCategory(null);
     setData([]);
+    setCurrentPage(1);
   };
 
   const validationSchema = Yup.object({
@@ -524,10 +564,109 @@ function VolunteerIncidentsReport({ navigation }) {
     );
   };
 
+  /* ---------- Pagination (single row) ---------- */
+  const renderPagination = () => {
+    if (data.length <= PAGE_SIZE) return null;
+
+    const canPrev = currentPage > 1;
+    const canNext = currentPage < totalPages;
+
+    return (
+      <View style={styles.paginationWrap}>
+        <View style={styles.paginationRow}>
+          {/* Prev */}
+          <TouchableOpacity
+            style={[styles.pageNavBtn, !canPrev && styles.pageNavBtnDisabled]}
+            disabled={!canPrev}
+            onPress={() => goToPage(currentPage - 1)}
+            activeOpacity={0.8}
+          >
+            <Ionicons
+              name="chevron-back"
+              size={14}
+              color={canPrev ? "#fff" : GREEN.muted}
+            />
+          </TouchableOpacity>
+
+          {/* Info */}
+          <Text style={styles.paginationInfo} numberOfLines={1}>
+            {startIndex}–{endIndex} of {data.length}
+          </Text>
+
+          {/* Page chips */}
+          <View style={styles.pageNumbersRow}>
+            {pageWindow[0] > 1 && (
+              <>
+                <TouchableOpacity
+                  style={styles.pageBtn}
+                  onPress={() => goToPage(1)}
+                >
+                  <Text style={styles.pageBtnText}>1</Text>
+                </TouchableOpacity>
+                {pageWindow[0] > 2 && (
+                  <Text style={styles.pageEllipsis}>…</Text>
+                )}
+              </>
+            )}
+
+            {pageWindow.map((p) => {
+              const active = p === currentPage;
+              return (
+                <TouchableOpacity
+                  key={p}
+                  style={[styles.pageBtn, active && styles.pageBtnActive]}
+                  onPress={() => goToPage(p)}
+                  activeOpacity={0.85}
+                >
+                  <Text
+                    style={[
+                      styles.pageBtnText,
+                      active && styles.pageBtnTextActive,
+                    ]}
+                  >
+                    {p}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+
+            {pageWindow[pageWindow.length - 1] < totalPages && (
+              <>
+                {pageWindow[pageWindow.length - 1] < totalPages - 1 && (
+                  <Text style={styles.pageEllipsis}>…</Text>
+                )}
+                <TouchableOpacity
+                  style={styles.pageBtn}
+                  onPress={() => goToPage(totalPages)}
+                >
+                  <Text style={styles.pageBtnText}>{totalPages}</Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+
+          {/* Next */}
+          <TouchableOpacity
+            style={[styles.pageNavBtn, !canNext && styles.pageNavBtnDisabled]}
+            disabled={!canNext}
+            onPress={() => goToPage(currentPage + 1)}
+            activeOpacity={0.8}
+          >
+            <Ionicons
+              name="chevron-forward"
+              size={14}
+              color={canNext ? "#fff" : GREEN.muted}
+            />
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
+
   /* ---------- Screen ---------- */
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
-      {/* ---- NEW CARD-STYLE HEADER ---- */}
+      {/* ---- CARD-STYLE HEADER ---- */}
       <View style={styles.headerWrap}>
         <View style={styles.headerCard}>
           <View style={styles.headerIconBadge}>
@@ -543,7 +682,7 @@ function VolunteerIncidentsReport({ navigation }) {
               {activeCategory ? activeCategory.label : "Incidents Report"}
             </Text>
             <Text style={styles.headerSub} numberOfLines={1}>
-              {activeCategory ? CONTEXT_HEADING : CONTEXT_HEADING}
+              {CONTEXT_HEADING}
             </Text>
           </View>
 
@@ -639,7 +778,8 @@ function VolunteerIncidentsReport({ navigation }) {
                 />
               }
             >
-              {data.map((item, index) => renderIncident(item, index))}
+              {paginatedData.map((item, index) => renderIncident(item, index))}
+              {renderPagination()}
               <View style={{ height: 30 }} />
             </ScrollView>
           )}
@@ -1107,7 +1247,7 @@ export default VolunteerIncidentsReport;
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: GREEN.page },
 
-  /* ========= NEW HEADER ========= */
+  /* ========= HEADER ========= */
   headerWrap: {
     backgroundColor: GREEN.page,
     paddingHorizontal: 14,
@@ -1175,7 +1315,6 @@ const styles = StyleSheet.create({
   body: { flex: 1, backgroundColor: GREEN.page },
   bodyContent: { padding: 16, paddingBottom: 36 },
 
-  /* section label — base */
   sectionRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -1271,7 +1410,7 @@ const styles = StyleSheet.create({
   },
   categoryGoText: { color: GREEN.deep, fontSize: 11, fontWeight: "800" },
 
-  /* incident card — base */
+  /* incident card */
   incidentCard: {
     flexDirection: "row",
     backgroundColor: "#fff",
@@ -1370,7 +1509,88 @@ const styles = StyleSheet.create({
   },
   btnText: { color: "#fff", fontWeight: "800", fontSize: 12 },
 
-  /* modal — base */
+  /* ========= PAGINATION (single row) ========= */
+  paginationWrap: {
+    marginTop: 6,
+    marginBottom: 4,
+  },
+  paginationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 6,
+  },
+  paginationInfo: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: GREEN.muted,
+    letterSpacing: 0.1,
+    flexShrink: 1,
+  },
+  pageNumbersRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    flex: 1,
+  },
+  pageNavBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: GREEN.strong,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: GREEN.ink,
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  pageNavBtnDisabled: {
+    backgroundColor: "#E2E8F0",
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  pageNavText: {
+    color: "#fff",
+    fontSize: 10,
+    fontWeight: "800",
+  },
+  pageBtn: {
+    minWidth: 28,
+    height: 28,
+    paddingHorizontal: 4,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: GREEN.border,
+    backgroundColor: "#fff",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pageBtnActive: {
+    backgroundColor: GREEN.deep,
+    borderColor: GREEN.deep,
+    shadowColor: GREEN.ink,
+    shadowOpacity: 0.25,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
+  },
+  pageBtnText: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: GREEN.deep,
+  },
+  pageBtnTextActive: { color: "#fff" },
+  pageEllipsis: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: GREEN.muted,
+    paddingHorizontal: 1,
+  },
+
+  /* modal */
   modalBackdrop: {
     flex: 1,
     backgroundColor: "rgba(5,46,22,0.5)",
@@ -1433,7 +1653,7 @@ const styles = StyleSheet.create({
   footerBtnPrimary: { backgroundColor: GREEN.deep },
   footerBtnPrimaryText: { color: "#fff", fontWeight: "800", fontSize: 13 },
 
-  /* form — base */
+  /* form */
   fieldLabel: {
     fontSize: 12,
     fontWeight: "800",
@@ -1490,7 +1710,7 @@ const styles = StyleSheet.create({
   selectPillText: { fontSize: 12, fontWeight: "700", color: GREEN.muted },
   selectPillTextActive: { color: "#fff" },
 
-  /* detail — base */
+  /* detail */
   timelineWrap: {
     flexDirection: "row",
     justifyContent: "space-between",
