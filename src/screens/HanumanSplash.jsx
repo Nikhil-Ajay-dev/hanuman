@@ -10,7 +10,7 @@ const HanumanSplash = ({ onFinish }) => {
   useEffect(() => {
     const timer = setTimeout(() => {
       onFinish?.();
-    }, 3000);
+    }, 10000);
 
     return () => clearTimeout(timer);
   }, [onFinish]);
