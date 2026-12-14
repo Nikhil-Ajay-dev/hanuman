@@ -1702,45 +1702,39 @@ function VerifyModal({ visible, onClose, row, onSuccess, dispatch }) {
             <Field label="Incident Location Type *">
               <View style={styles.pickerBox}>
                 <Picker
-                  selectedValue={formik.values.offenceLocationTypeId}
-                  onValueChange={(v) => {
-                    setField("offenceLocationTypeId", v);
-                    if (v !== LOCATION_TYPES.OTHERS)
-                      setField("otherIncidentLocation", "");
-                  }}
-                  style={styles.pickerText}
-                >
-                  <Picker.Item label="Select" value="" />
-                  {isCropDamage(incidentType) ? (
-                    <>
-                      <Picker.Item
-                        label="Agriculture Land"
-                        value={LOCATION_TYPES.AGRICULTURE_LAND}
-                      />
-                      <Picker.Item
-                        label="Others"
-                        value={LOCATION_TYPES.OTHERS}
-                      />
-                    </>
-                  ) : (
-                    <>
-                      <Picker.Item
-                        label="Inside Reserved Forest"
-                        value={LOCATION_TYPES.INSIDE_RF}
-                      />
-                      <Picker.Item
-                        label="Outside Reserved Forest"
-                        value={LOCATION_TYPES.OUTSIDE_RF}
-                      />
-                      <Picker.Item label="Inside Sanctuary" value="5" />
-                      <Picker.Item label="Inside National Park" value="6" />
-                      <Picker.Item
-                        label="Others"
-                        value={LOCATION_TYPES.OTHERS}
-                      />
-                    </>
-                  )}
-                </Picker>
+  selectedValue={formik.values.offenceLocationTypeId ?? ""}
+  onValueChange={(v) => {
+    setField("offenceLocationTypeId", v);
+
+    if (String(v) !== String(LOCATION_TYPES.OTHERS)) {
+      setField("otherIncidentLocation", "");
+    }
+  }}
+  style={styles.pickerText}
+>
+  <Picker.Item label="Select" value="" />
+
+  {isCropDamage(incidentType) ? (
+    <>
+      <Picker.Item
+        label="Agriculture Land"
+        value={LOCATION_TYPES.AGRICULTURE_LAND}
+      />
+      <Picker.Item
+        label="Others"
+        value={LOCATION_TYPES.OTHERS}
+      />
+    </>
+  ) : (
+    <>
+      <Picker.Item label="Inside Reserved Forest" value={LOCATION_TYPES.INSIDE_RF} />
+      <Picker.Item label="Outside Reserved Forest" value={LOCATION_TYPES.OUTSIDE_RF} />
+      <Picker.Item label="Inside Sanctuary" value="5" />
+      <Picker.Item label="Inside National Park" value="6" />
+      <Picker.Item label="Others" value={LOCATION_TYPES.OTHERS} />
+    </>
+  )}
+</Picker>
               </View>
               {err("offenceLocationTypeId")}
             </Field>

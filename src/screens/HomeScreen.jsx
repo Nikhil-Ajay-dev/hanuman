@@ -45,6 +45,8 @@ import { logOut, hideModal, hideLoader, hideMessage } from "../actions";
 
 import VolunteerRegistrationVerification from "./VolunteerRegistrationVerification";
 import VolunteerIncidentsReport from "./VolunteerIncidentsReport";
+import FroCompensation from "./FroCompensation";
+import DFOCompensation from "./DFOCompensation";
 
 /* ---------- Theme (green shades only) ---------- */
 const GREEN = {
@@ -161,18 +163,20 @@ function HomeScreen({ navigation }) {
           sub: GREEN.soft,
         },
       ]
-    : [
-        {
-          key: "dfocompensation",
-          title: "Wildlife Compensation",
-          description: "Assign FRO and pass final compensation decisions",
-          icon: "document-text",
-          bg: GREEN.deep,
-          iconBg: "rgba(255,255,255,0.16)",
-          fg: "#fff",
-          sub: GREEN.mint,
-        },
-      ]),
+    : roleName === "DFO"
+      ? [
+          {
+            key: "dfocompensation",
+            title: "Wildlife Compensation",
+            description: "Assign FRO and pass final compensation decisions",
+            icon: "document-text",
+            bg: GREEN.deep,
+            iconBg: "rgba(255,255,255,0.16)",
+            fg: "#fff",
+            sub: GREEN.mint,
+          },
+        ]
+      : []),
 ];
 
 
@@ -277,7 +281,11 @@ function HomeScreen({ navigation }) {
       setLevel("dashboard");
       return true;
     }
-    if (level === "verification") {
+    if (
+      level === "verification" ||
+      level === "frocompensation" ||
+      level === "dfocompensation"
+    ) {
       setLevel("dashboard");
       return true;
     }
@@ -305,6 +313,8 @@ function HomeScreen({ navigation }) {
     if (level === "verification") return "Registration Verification";
     if (level === "incidentsCategories") return "Incidents Report";
     if (level === "incidentsList") return activeCategory?.label || "Incidents";
+    if (level === "frocompensation") return "Wildlife Compensation";
+    if (level === "dfocompensation") return "Wildlife Compensation";
     return "Home";
   }, [level, activeCategory]);
 
@@ -315,22 +325,54 @@ function HomeScreen({ navigation }) {
           .replace(/<br\s*\/?>/gi, "\n")
           .replace(/<\/?[^>]+(>|$)/g, "");
 
-  const openService = (key) =>
-    setLevel(key === "verification" ? "verification" : "incidentsCategories");
+const openService = (key) => {
+  switch (key) {
+    case "verification":
+      setLevel("verification");
+      break;
+
+    case "incidents":
+      setLevel("incidentsCategories");
+      break;
+
+    case "frocompensation":
+      setLevel("frocompensation");
+      break;
+
+    case "dfocompensation":
+      setLevel("dfocompensation");
+      break;
+
+    default:
+      break;
+  }
+};
 
   /* -------- render body per level -------- */
   const renderBody = () => {
-    if (level === "verification") {
-      return (
-        <VolunteerRegistrationVerification navigation={navigation} hideHeader />
-      );
-    }
-    if (level === "incidentsCategories") {
-      return <VolunteerIncidentsReport navigation={navigation} hideHeader />;
-    }
-    if (level === "incidentsList") {
-      return <InlineIncidentList category={activeCategory} />;
-    }
+  if (level === "verification") {
+    return (
+      <VolunteerRegistrationVerification navigation={navigation} hideHeader />
+    );
+  }
+
+  if (level === "incidentsCategories") {
+    return <VolunteerIncidentsReport navigation={navigation} hideHeader />;
+  }
+
+  if (level === "incidentsList") {
+    return <InlineIncidentList category={activeCategory} />;
+  }
+
+  if (level === "frocompensation") {
+    return <FroCompensation navigation={navigation} hideHeader />;
+  }
+
+  if (level === "dfocompensation") {
+    return <DFOCompensation navigation={navigation} hideHeader />;
+  }
+
+  
 
     /* dashboard */
     const lastLoginShort =
