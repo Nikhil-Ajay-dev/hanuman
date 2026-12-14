@@ -449,7 +449,8 @@ const FarmerRegistration = ({ navigation }) => {
       const res = await commonAPICall(
         CREATEWILDANIMALDEPREDATIONINCIDENT,
         farmerFormik.values,
-        "post"
+        "post",
+        dispatch
       );
       if (res?.status === 200) {
         farmerFormik.resetForm();
