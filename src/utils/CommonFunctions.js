@@ -24,6 +24,7 @@ import {
   myAxios,
   NEWMANDALS,
   NEWVILLAGES,
+  RANGES,
   SUBMIT_FEEDBACK,
   TEAMLEADERDETAILS,
   VILLAGESNEW,
@@ -683,6 +684,20 @@ export const profileMenu = [
 //   },
 // ];
 
+export const getRangeData = async (setRanges, dispatch) => {
+  const response = await commonAPICall(RANGES, {}, "get", dispatch);
+
+  if (response?.status === 200) {
+    const list =
+      response?.data?.RangeData ||
+      response?.RangeData ||
+      (Array.isArray(response?.data) ? response.data : []) ||
+      [];
+    setRanges(Array.isArray(list) ? list : []);
+  } else {
+    setRanges([]);
+  }
+};
 
 
 export const new_dist = [

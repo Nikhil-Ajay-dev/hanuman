@@ -4,6 +4,7 @@ import Routes from "./src/routes";
 import { ToastProvider } from "react-native-sprinkle-toast";
 
 import HanumanSplash from "./src/screens/HanumanSplash";
+import { ImagePickerSheetHost } from "./src/utils/ImagePickerSheet";
 
 export default function App() {
   const [showSplash, setShowSplash] = useState(true);
@@ -20,6 +21,7 @@ export default function App() {
     <View style={styles.container}>
       <ToastProvider>
         <Routes />
+         <ImagePickerSheetHost />
       </ToastProvider>
     </View>
   );

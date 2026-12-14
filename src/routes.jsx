@@ -12,6 +12,9 @@ import VolunteerRegistrationVerification from "./screens/VolunteerRegistrationVe
 import VolunteerIncidentsReport from "./screens/VolunteerIncidentsReport";
 import VolunteerRegistration from "./screens/VolunteerRegistration";
 import IncidentReporting from "./screens/IncidentReporting";
+import FarmerRegistration from "./screens/FarmerRegistration";
+import DFOCompensation from "./screens/DFOCompensation";
+import FroCompensation from "./screens/FroCompensation";
 
 const Stack = createNativeStackNavigator();
 
@@ -53,6 +56,24 @@ export default function Routes() {
             component={IncidentReporting}
             options={{ title: "Registration" }}
           />
+
+          <Stack.Screen
+            name="wildlifecompensation"
+            component={FarmerRegistration}
+            options={{ title: "FarmerRegistration" }}
+          />
+           <Stack.Screen
+            name="dfocompensation"
+            component={DFOCompensation}
+            options={{ title: "dfocompensation" }}
+          />
+
+          <Stack.Screen
+            name="frocompensation"
+            component={FroCompensation}
+            options={{ title: "FroCompensation" }}
+          />
+
         </Stack.Navigator>
       </NavigationContainer>
     </Provider>

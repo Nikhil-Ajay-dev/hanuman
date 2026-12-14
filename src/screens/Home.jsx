@@ -426,6 +426,23 @@ const generateCaptcha = async () => {
 
     {/* <Ionicons name="chevron-forward" size={18} color="#fff" /> */}
   </TouchableOpacity>
+
+</View>
+
+<View style={styles.navRow}>
+  <TouchableOpacity
+    style={styles.navBtn}
+    activeOpacity={0.85}
+    onPress={() => navigation.navigate("wildlifecompensation")}
+  >
+    {/* <Ionicons name="alert-circle-outline" size={26} color="#fff" /> */}
+
+    <View style={{ flex: 1 ,padding:5,display:"flex",justifyContent:"center",alignItems:"center"}}>
+      <Text style={styles.navTitle}>Human Wildlife Compensation</Text>
+    </View>
+
+    {/* <Ionicons name="chevron-forward" size={18} color="#fff" /> */}
+  </TouchableOpacity>
 </View>
 
             {/* Helpline */}

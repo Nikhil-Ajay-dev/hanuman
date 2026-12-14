@@ -155,8 +155,8 @@ const showNativeMessage = (msg, type) => {
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
-export const CONTEXT_NAME = "HANUMAN";
-export const CONTEXT_HEADING = "HANUMAN";
+export const CONTEXT_NAME = "H.A.N.U.M.A.N";
+export const CONTEXT_HEADING = "H.A.N.U.M.A.N";
 export const BASE_SERVER_URL = "https://forests.ap.gov.in/uploads/";
 export const ACC_YEAR = new Date().getFullYear().toString();
 export const LOGIN_END_POINT = "/api/open/login";
@@ -327,3 +327,10 @@ export const GETINCIDENTS = "api/open/animalIncidentTypes";
 export const VOLUNTEEROTP = "/api/open/volunteer/send-otp?mobile=";
 export const VOLUNTEEROTPVERIFY = "/api/open/verifyVolunteerOtp";
 export const CREATEVOLUNTEER = "/api/open/createVolunteer";
+export const CREATEWILDANIMALDEPREDATIONINCIDENT = "api/open/wildAnimalDepredation/createWildAnimalDepredationIncident"
+export const GET_IFSC_DETAILS="/api/open/wildAnimalDepredation/getRbiBankDetails?ifscCode="
+export const CREATEWILDANIMALDEPREDATIONINCIDENTDETAILS = "api/user/wildAnimalDepredation/getWildAnimalDepredationIncidentDetails"
+export const ASSIGNFRO = "api/user/wildAnimalDepredation/dfo/assignFro"
+export const SUBMITINSPECTION = "api/user/wildAnimalDepredation/submit-inspection"
+export const SUBMITDECISION = "api/user/wildAnimalDepredation/submit-decision"
+export const RANGES = "api/user/getrange";

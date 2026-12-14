@@ -4,6 +4,7 @@ import { Alert } from "react-native";
 import axios from "axios";
 import * as Location from "expo-location";
 import { hideLoader, showLoader } from "../actions";
+import { requestPickerChoice } from "./ImagePickerSheet";
 
 /* ============================================================
    CONSTANTS
@@ -32,7 +33,7 @@ const SUPPORTED_FORMATS = [
 const MAX_FILE_SIZE = 20971520; // 20 MB
 
 /* ============================================================
-   COMMON AXIOS POST — returns the response object or null
+   COMMON AXIOS POST
    ============================================================ */
 const CommonAxiosPost = async (url, values) => {
   try {
@@ -41,15 +42,10 @@ const CommonAxiosPost = async (url, values) => {
       method: "post",
       data: values,
       headers: {
-        // Let axios set the multipart boundary itself.
-        // Passing `multipart/form-data` string in RN strips the boundary
-        // and the server rejects the upload with a 400.
         "Content-Type": "multipart/form-data",
         Accept: "application/json",
       },
-      // 20 MB may take a while on slow connections
       timeout: 60000,
-      // Ensure errors are raised for non-2xx so our catch block runs
       validateStatus: () => true,
     });
 
@@ -99,7 +95,7 @@ function validateFileTypeAndSize(file, size) {
 }
 
 /* ============================================================
-   LOCATION HELPERS (kept for other screens)
+   LOCATION HELPERS
    ============================================================ */
 export const getLocation = async (name, formik) => {
   let addressText = "";
@@ -178,7 +174,6 @@ async function uploadFile(file, formik, path, name, size, dispatch) {
   try {
     const formData = new FormData();
 
-    // Ensure a filename always exists
     const fileName =
       file.fileName ||
       file.name ||
@@ -247,7 +242,7 @@ async function openCamera(formik, path, name, size, dispatch) {
     }
 
     const result = await ImagePicker.launchCameraAsync({
-      mediaTypes: ["images"], // ← fixed (was MediaTypeOptions deprecated)
+      mediaTypes: ["images"],
       quality: 0.7,
     });
 
@@ -277,7 +272,7 @@ async function openGallery(formik, path, name, size, dispatch) {
     }
 
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"], // ← fixed (was MediaTypeOptions.All deprecated)
+      mediaTypes: ["images"],
       quality: 0.7,
     });
 
@@ -346,21 +341,25 @@ export default async function ImageBucketRN(
       return openGallery(formik, path, name, size, dispatch);
     }
 
-    Alert.alert("Upload", "Choose option", [
-      {
-        text: "Camera",
-        onPress: () => openCamera(formik, path, name, size, dispatch),
-      },
-      {
-        text: "Gallery",
-        onPress: () => openGallery(formik, path, name, size, dispatch),
-      },
-      {
-        text: "Files",
-        onPress: () => pickDocument(formik, path, name, size, dispatch),
-      },
-      { text: "Cancel", style: "cancel" },
-    ]);
+    // mode === "all" → show custom bottom sheet
+    const choice = await requestPickerChoice();
+
+    if (!choice) return; // user cancelled
+
+    // Small delay so the modal fully closes before opening the native
+    // picker — this is essential on iOS, otherwise the picker can
+    // open behind or get dismissed by the modal teardown.
+    await new Promise((r) => setTimeout(r, 280));
+
+    if (choice === "camera") {
+      return openCamera(formik, path, name, size, dispatch);
+    }
+    if (choice === "gallery") {
+      return openGallery(formik, path, name, size, dispatch);
+    }
+    if (choice === "document") {
+      return pickDocument(formik, path, name, size, dispatch);
+    }
   } catch (error) {
     console.error("[ImageBucketRN] main error =", error);
     dispatch?.(hideLoader());
