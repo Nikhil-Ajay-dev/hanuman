@@ -1,4 +1,3 @@
-
 {
   "expo": {
     "name": "H.A.N.U.M.A.N",
@@ -7,25 +6,25 @@
     "orientation": "portrait",
     "icon": "./assets/logo.png",
     "userInterfaceStyle": "light",
-
     "plugins": [
       [
         "expo-build-properties",
         {
           "android": {
-            "buildArchs": ["arm64-v8a"],
+            "buildArchs": [
+              "arm64-v8a"
+            ],
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true
           }
         }
-      ]
+      ],
+      "expo-audio"
     ],
-
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "forests.ap.hanuman"
     },
-
     "android": {
       "package": "forests.ap.hanuman",
       "adaptiveIcon": {
