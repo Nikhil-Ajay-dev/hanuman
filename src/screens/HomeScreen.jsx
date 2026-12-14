@@ -67,53 +67,7 @@ const GREEN = {
 
 const { width } = Dimensions.get("window");
 
-const SERVICES = [
-  {
-    key: "verification",
-    title: "Registration Verification",
-    description: "Review and verify volunteer registrations",
-    icon: "shield-checkmark",
-    bg: GREEN.deep,
-    iconBg: "rgba(255,255,255,0.16)",
-    fg: "#fff",
-    sub: GREEN.mint,
-  },
-  {
-    key: "incidents",
-    title: "Incidents Report",
-    description: "View, accept and resolve field incidents",
-    icon: "paw",
-    bg: GREEN.strong,
-    iconBg: "rgba(255,255,255,0.18)",
-    fg: "#fff",
-    sub: GREEN.soft,
-  },
-  ...(roleName === "FRO"
-    ? [
-        {
-          key: "frocompensation",
-          title: "Wildlife Compensation",
-          description: "Verify incident reports and recommend compensation",
-          icon: "document-text",
-          bg: GREEN.strong,
-          iconBg: "rgba(255,255,255,0.18)",
-          fg: "#fff",
-          sub: GREEN.soft,
-        },
-      ]
-    : [
-        {
-          key: "dfocompensation",
-          title: "Wildlife Compensation",
-          description: "Assign FRO and pass final compensation decisions",
-          icon: "document-text",
-          bg: GREEN.deep,
-          iconBg: "rgba(255,255,255,0.16)",
-          fg: "#fff",
-          sub: GREEN.mint,
-        },
-      ]),
-];
+
 
 
 
@@ -171,6 +125,55 @@ function HomeScreen({ navigation }) {
   /* -------- level state -------- */
   const [level, setLevel] = useState("dashboard");
   const [activeCategory, setActiveCategory] = useState(null);
+
+
+  const SERVICES = [
+  {
+    key: "verification",
+    title: "Registration Verification",
+    description: "Review and verify volunteer registrations",
+    icon: "shield-checkmark",
+    bg: GREEN.deep,
+    iconBg: "rgba(255,255,255,0.16)",
+    fg: "#fff",
+    sub: GREEN.mint,
+  },
+  {
+    key: "incidents",
+    title: "Incidents Report",
+    description: "View, accept and resolve field incidents",
+    icon: "paw",
+    bg: GREEN.strong,
+    iconBg: "rgba(255,255,255,0.18)",
+    fg: "#fff",
+    sub: GREEN.soft,
+  },
+  ...(roleName === "FRO"
+    ? [
+        {
+          key: "frocompensation",
+          title: "Wildlife Compensation",
+          description: "Verify incident reports and recommend compensation",
+          icon: "document-text",
+          bg: GREEN.strong,
+          iconBg: "rgba(255,255,255,0.18)",
+          fg: "#fff",
+          sub: GREEN.soft,
+        },
+      ]
+    : [
+        {
+          key: "dfocompensation",
+          title: "Wildlife Compensation",
+          description: "Assign FRO and pass final compensation decisions",
+          icon: "document-text",
+          bg: GREEN.deep,
+          iconBg: "rgba(255,255,255,0.16)",
+          fg: "#fff",
+          sub: GREEN.mint,
+        },
+      ]),
+];
 
 
   /* -------- shell state -------- */
