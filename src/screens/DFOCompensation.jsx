@@ -25,6 +25,7 @@ import {
   CREATEWILDANIMALDEPREDATIONINCIDENTDETAILS,
   SUBMITDECISION,
 } from "../utils/utils";
+import { getRangeData } from "../utils/CommonFunctions";
 // import { getRangeData } from "../CommonUtilis/CommonFunctions";
 // import { ASSIGNFRO } from "../utils/utils";
 

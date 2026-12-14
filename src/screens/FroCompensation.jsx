@@ -1701,7 +1701,7 @@ function VerifyModal({ visible, onClose, row, onSuccess, dispatch }) {
 
             <Field label="Incident Location Type *">
               <View style={styles.pickerBox}>
-                <Picker
+              <Picker
   selectedValue={formik.values.offenceLocationTypeId ?? ""}
   onValueChange={(v) => {
     setField("offenceLocationTypeId", v);
@@ -1714,26 +1714,38 @@ function VerifyModal({ visible, onClose, row, onSuccess, dispatch }) {
 >
   <Picker.Item label="Select" value="" />
 
-  {isCropDamage(incidentType) ? (
-    <>
+ 
       <Picker.Item
         label="Agriculture Land"
-        value={LOCATION_TYPES.AGRICULTURE_LAND}
+        value={LOCATION_TYPES.AGRICULTURE_LAND ?? "1"}
       />
+
+    
+   
+      <Picker.Item
+        label="Inside Reserved Forest"
+        value={LOCATION_TYPES.INSIDE_RF ?? "2"}
+      />
+
+      <Picker.Item
+        label="Outside Reserved Forest"
+        value={LOCATION_TYPES.OUTSIDE_RF ?? "3"}
+      />
+
+      <Picker.Item
+        label="Inside Sanctuary"
+        value="5"
+      />
+
+      <Picker.Item
+        label="Inside National Park"
+        value="6"
+      />
+
       <Picker.Item
         label="Others"
-        value={LOCATION_TYPES.OTHERS}
+        value={LOCATION_TYPES.OTHERS ?? "4"}
       />
-    </>
-  ) : (
-    <>
-      <Picker.Item label="Inside Reserved Forest" value={LOCATION_TYPES.INSIDE_RF} />
-      <Picker.Item label="Outside Reserved Forest" value={LOCATION_TYPES.OUTSIDE_RF} />
-      <Picker.Item label="Inside Sanctuary" value="5" />
-      <Picker.Item label="Inside National Park" value="6" />
-      <Picker.Item label="Others" value={LOCATION_TYPES.OTHERS} />
-    </>
-  )}
 </Picker>
               </View>
               {err("offenceLocationTypeId")}
