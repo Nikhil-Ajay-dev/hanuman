@@ -23,7 +23,7 @@ const HanumanSplash = ({ onFinish }) => {
 
     const timer = setTimeout(() => {
       onFinish?.();
-    }, 10000);
+    }, 7000);
 
     return () => {
       clearTimeout(timer);
