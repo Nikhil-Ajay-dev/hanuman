@@ -18,6 +18,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import DateTimePicker from "@react-native-community/datetimepicker";
 import { FormikProvider, useFormik, FieldArray } from "formik";
 import * as Yup from "yup";
 import { useSelector, useDispatch } from "react-redux";
@@ -118,6 +119,34 @@ const formatDate = (dateString) => {
   }
 };
 
+const parseIncidentDate = (value) => {
+  if (!value) return null;
+  const text = String(value).trim();
+  const localDate = text.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
+  if (localDate) {
+    const [, day, month, year] = localDate;
+    return new Date(Number(year), Number(month) - 1, Number(day));
+  }
+  const parsed = new Date(text);
+  return Number.isNaN(parsed.getTime())
+    ? null
+    : new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+};
+
+const formatFilterDate = (date) =>
+  date
+    ? date.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      })
+    : "Select date";
+
+const startOfToday = () => {
+  const today = new Date();
+  return new Date(today.getFullYear(), today.getMonth(), today.getDate());
+};
+
 /* ---------- Reusable UI Components ---------- */
 
 function StatusPill({ text, tone = "soft" }) {
@@ -198,6 +227,9 @@ function VolunteerIncidentsReport({ navigation }) {
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [fromDate, setFromDate] = useState(null);
+  const [toDate, setToDate] = useState(null);
+  const [datePickerTarget, setDatePickerTarget] = useState(null);
 
   const [row, setRow] = useState({});
   const [showResolveModal, setShowResolveModal] = useState(false);
@@ -261,15 +293,26 @@ function VolunteerIncidentsReport({ navigation }) {
   }, []);
 
   /* ---------- Pagination ---------- */
-  const totalPages = Math.max(1, Math.ceil(data.length / PAGE_SIZE));
+  const filteredData = useMemo(() => {
+    const from = fromDate ? new Date(fromDate).setHours(0, 0, 0, 0) : null;
+    const to = toDate ? new Date(toDate).setHours(23, 59, 59, 999) : null;
+    return data.filter((item) => {
+      const incidentDate = parseIncidentDate(item.incident_date);
+      if (!incidentDate) return !from && !to;
+      const time = incidentDate.getTime();
+      return (from === null || time >= from) && (to === null || time <= to);
+    });
+  }, [data, fromDate, toDate]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / PAGE_SIZE));
 
   const paginatedData = useMemo(() => {
     const start = (currentPage - 1) * PAGE_SIZE;
-    return data.slice(start, start + PAGE_SIZE);
-  }, [data, currentPage]);
+    return filteredData.slice(start, start + PAGE_SIZE);
+  }, [filteredData, currentPage]);
 
-  const startIndex = data.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
-  const endIndex = Math.min(currentPage * PAGE_SIZE, data.length);
+  const startIndex = filteredData.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
+  const endIndex = Math.min(currentPage * PAGE_SIZE, filteredData.length);
 
   const goToPage = (page) => {
     const clamped = Math.min(Math.max(1, page), totalPages);
@@ -297,6 +340,8 @@ function VolunteerIncidentsReport({ navigation }) {
     setActiveCategory(category);
     setData([]);
     setCurrentPage(1);
+    setFromDate(null);
+    setToDate(null);
     getdetailsVoluntter(category.id);
   };
 
@@ -304,6 +349,9 @@ function VolunteerIncidentsReport({ navigation }) {
     setActiveCategory(null);
     setData([]);
     setCurrentPage(1);
+    setFromDate(null);
+    setToDate(null);
+    setDatePickerTarget(null);
   };
 
   const validationSchema = Yup.object({
@@ -590,7 +638,7 @@ function VolunteerIncidentsReport({ navigation }) {
 
           {/* Info */}
           <Text style={styles.paginationInfo} numberOfLines={1}>
-            {startIndex}–{endIndex} of {data.length}
+            {startIndex}–{endIndex} of {filteredData.length}
           </Text>
 
           {/* Page chips */}
@@ -731,11 +779,82 @@ function VolunteerIncidentsReport({ navigation }) {
 
       {activeCategory && (
         <>
+          <View style={styles.dateFilterRow}>
+            {[
+              { label: "From", value: fromDate, target: "from" },
+              { label: "To", value: toDate, target: "to" },
+            ].map((filter) => (
+              <TouchableOpacity
+                key={filter.target}
+                style={styles.dateFilterButton}
+                onPress={() => setDatePickerTarget(filter.target)}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.dateFilterLabel}>{filter.label} date</Text>
+                <View style={styles.dateFilterValueRow}>
+                  <Ionicons name="calendar-outline" size={15} color={GREEN.leaf} />
+                  <Text style={styles.dateFilterValue}>
+                    {formatFilterDate(filter.value)}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+            {(fromDate || toDate) && (
+              <TouchableOpacity
+                style={styles.dateFilterClear}
+                onPress={() => {
+                  setFromDate(null);
+                  setToDate(null);
+                  setCurrentPage(1);
+                }}
+                accessibilityLabel="Clear date filters"
+              >
+                <Ionicons name="close-circle" size={21} color={GREEN.strong} />
+              </TouchableOpacity>
+            )}
+          </View>
+          {datePickerTarget && (
+            <DateTimePicker
+              value={
+                datePickerTarget === "from"
+                  ? fromDate ||
+                    (toDate
+                      ? new Date(toDate.getFullYear(), toDate.getMonth(), toDate.getDate() - 1)
+                      : new Date(startOfToday().getTime() - 86400000))
+                  : toDate ||
+                    (fromDate
+                      ? new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate() + 1)
+                      : startOfToday())
+              }
+              mode="date"
+              display={Platform.OS === "ios" ? "compact" : "default"}
+              maximumDate={
+                datePickerTarget === "from"
+                  ? toDate
+                    ? new Date(toDate.getFullYear(), toDate.getMonth(), toDate.getDate() - 1)
+                    : new Date(startOfToday().getTime() - 86400000)
+                  : startOfToday()
+              }
+              minimumDate={
+                datePickerTarget === "to" && fromDate
+                  ? new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate() + 1)
+                  : undefined
+              }
+              onChange={(event, selectedDate) => {
+                if (event.type === "set" && selectedDate) {
+                  if (datePickerTarget === "from") setFromDate(selectedDate);
+                  else setToDate(selectedDate);
+                  setCurrentPage(1);
+                }
+                setDatePickerTarget(null);
+              }}
+            />
+          )}
           {loading ? (
             <View style={styles.center}>
               <ActivityIndicator size="large" color={GREEN.leaf} />
             </View>
-          ) : data.length === 0 ? (
+          ) : filteredData.length === 0 ? (
             <ScrollView
               style={styles.body}
               contentContainerStyle={styles.center}
@@ -1314,6 +1433,26 @@ const styles = StyleSheet.create({
   /* body */
   body: { flex: 1, backgroundColor: GREEN.page },
   bodyContent: { padding: 16, paddingBottom: 36 },
+  dateFilterRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingBottom: 10,
+  },
+  dateFilterButton: {
+    flex: 1,
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: GREEN.border,
+    borderRadius: 11,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  dateFilterLabel: { fontSize: 10, color: GREEN.muted, fontWeight: "700" },
+  dateFilterValueRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 3 },
+  dateFilterValue: { fontSize: 12, color: GREEN.deep, fontWeight: "700" },
+  dateFilterClear: { padding: 3 },
 
   sectionRow: {
     flexDirection: "row",
