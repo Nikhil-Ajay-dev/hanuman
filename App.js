@@ -32,3 +32,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 });
+
+// MYAPP_UPLOAD_STORE_FILE=upload-keystore.jks
+// MYAPP_UPLOAD_KEY_ALIAS=upload
+// MYAPP_UPLOAD_STORE_PASSWORD=Apfd@786
+// MYAPP_UPLOAD_KEY_PASSWORD=Apfd@786
